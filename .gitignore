@@ -1,0 +1,17 @@
+# environments and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# raw and vendor data are rebuilt locally by the collectors (see docs/DATA.md); anchored so code packages named
+# "data" are not ignored
+/data/
+/scratch/
+/logs/
+
+# local-only outputs that embed row-level vendor or venue data
+/results/private/
