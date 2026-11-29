@@ -37,20 +37,29 @@ __all__ = ["SourceMap", "aggregator_suite", "score_table", "dm_table", "write_ma
 
 @dataclass
 class SourceMap:
-    """P(Y = 1 | x) = expit(a + b g(x)): a source's own calibration map for the study's target event."""
+    """A source's own calibration map for the study's target event.
+
+    Without an offset: P(Y = 1 | x) = expit(a + b g(x)).
+    With the prior's log-odds as an offset: logit P = logit(prior_t) + a + b g(x), i.e. the source is modelled as a
+    log-likelihood ratio a + b g(x) RELATIVE to the time-varying base rate. That keeps the source calibrated when
+    the base rate drifts (its intercept no longer remembers the training-period base rate).
+    """
     name: str
     transform: Callable = field(default=lambda x: x)
     l2: float = 0.01
 
-    def fit(self, x, y):
+    def fit(self, x, y, offset=None):
         g = self.transform(np.asarray(x, dtype=float))
         X = np.column_stack([np.ones_like(g), g])
-        self.fit_ = logistic_irls(X, np.asarray(y, dtype=float), l2=self.l2)
+        self.fit_ = logistic_irls(X, np.asarray(y, dtype=float), l2=self.l2, offset=offset)
         return self
 
-    def predict(self, x):
+    def predict(self, x, offset=None):
         g = self.transform(np.asarray(x, dtype=float))
-        return np.clip(expit(self.fit_.coef[0] + self.fit_.coef[1] * g), 1e-6, 1 - 1e-6)
+        z = self.fit_.coef[0] + self.fit_.coef[1] * g
+        if offset is not None:
+            z = z + np.asarray(offset, dtype=float)
+        return np.clip(expit(z), 1e-6, 1 - 1e-6)
 
     @property
     def coef(self):
