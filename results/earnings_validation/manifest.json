@@ -1,0 +1,43 @@
+{
+ "schema": "pmpe.experiment-manifest/1",
+ "experiment_id": "E-validation-2026-11-28-838419f4",
+ "study": "E-validation",
+ "created_utc": "2026-11-28T20:20:54Z",
+ "model_version": "pmpe-1.0.0",
+ "code": {
+  "source_sha256": "c81ef3c03e784da43e33434221e9586ed7d95bf9e931cee247e6686e6a11b122",
+  "git_commit": "df82724a77eead215fa76863fca868e7bf1793d0",
+  "git_dirty_src": true
+ },
+ "params": {
+  "train_start": "1993-01-01",
+  "oof_start_year": 1998,
+  "test_start": "2012-01-01",
+  "history": 12,
+  "sources": [
+   "firm_eb",
+   "revisions",
+   "dispersion",
+   "season"
+  ],
+  "aggregators": [
+   "base_rate",
+   "best_single",
+   "linear_pool",
+   "median",
+   "log_pool",
+   "extremized",
+   "naive_bayes",
+   "dependence_adjusted_bayes",
+   "stacking",
+   "bma",
+   "optimal_linear"
+  ]
+ },
+ "data_inputs": {
+  "ibes_statsumu.parquet": "b0e86f75c401125df070b78daf9dd5bc8aa436402674c2cc6658f03bfbeed65f",
+  "ibes_actu.parquet": "2c4d40ef2494e451925a9c0a4ecbab5d34385dc88b55b2fe4f1b73d966a2b2d9"
+ },
+ "preregistration": "docs/PREREGISTRATION.md (first commit aa789fc)",
+ "licence_note": "I/B/E/S via WRDS: only aggregated results are published"
+}

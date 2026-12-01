@@ -1,0 +1,144 @@
+{
+ "s1_mean_regret_by_rho": {
+  "0.0": {
+   "naive_bayes": 0.0,
+   "dependence_adjusted_bayes": 0.00113,
+   "linear_pool": 0.16407,
+   "log_pool": 0.14567,
+   "stacking": 0.01684
+  },
+  "0.3": {
+   "naive_bayes": 0.10336,
+   "dependence_adjusted_bayes": 0.00596,
+   "linear_pool": 0.06324,
+   "log_pool": 0.05191,
+   "stacking": 0.01813
+  },
+  "0.6": {
+   "naive_bayes": 0.27735,
+   "dependence_adjusted_bayes": 0.00798,
+   "linear_pool": 0.04721,
+   "log_pool": 0.04097,
+   "stacking": 0.0169
+  },
+  "0.9": {
+   "naive_bayes": 0.52592,
+   "dependence_adjusted_bayes": 0.00621,
+   "linear_pool": 0.12493,
+   "log_pool": 0.12155,
+   "stacking": 0.02714
+  }
+ },
+ "s1_mean_regret_by_n": {
+  "50": {
+   "naive_bayes": 0.22606,
+   "dependence_adjusted_bayes": 0.01776,
+   "linear_pool": 0.0995,
+   "log_pool": 0.08954,
+   "stacking": 0.05805
+  },
+  "200": {
+   "naive_bayes": 0.22542,
+   "dependence_adjusted_bayes": 0.00279,
+   "linear_pool": 0.10041,
+   "log_pool": 0.09056,
+   "stacking": 0.01667
+  },
+  "1000": {
+   "naive_bayes": 0.22713,
+   "dependence_adjusted_bayes": 0.00062,
+   "linear_pool": 0.10038,
+   "log_pool": 0.09062,
+   "stacking": 0.00364
+  },
+  "5000": {
+   "naive_bayes": 0.22802,
+   "dependence_adjusted_bayes": 0.00011,
+   "linear_pool": 0.09917,
+   "log_pool": 0.08937,
+   "stacking": 0.00065
+  }
+ },
+ "s1_best_counts": {
+  "dependence_adjusted_bayes": 57,
+  "naive_bayes": 22,
+  "log_pool": 9,
+  "stacking": 3,
+  "optimal_linear": 2,
+  "extremized": 2,
+  "best_single": 1
+ },
+ "s2_regret": {
+  "2": {
+   "raw": 0.62582,
+   "pooled": 0.08128,
+   "empirical_bayes": 0.05362
+  },
+  "5": {
+   "raw": 0.17354,
+   "pooled": 0.07986,
+   "empirical_bayes": 0.03702
+  },
+  "20": {
+   "raw": 0.02611,
+   "pooled": 0.08147,
+   "empirical_bayes": 0.01484
+  },
+  "100": {
+   "raw": 0.00545,
+   "pooled": 0.08377,
+   "empirical_bayes": 0.00445
+  }
+ },
+ "s3": [
+  {
+   "sigma_model": 0.1,
+   "model": "raw",
+   "apparent_ev": 0.0362,
+   "realised_ev": 0.0337
+  },
+  {
+   "sigma_model": 0.1,
+   "model": "shrunk",
+   "apparent_ev": 0.0319,
+   "realised_ev": 0.0371
+  },
+  {
+   "sigma_model": 0.2,
+   "model": "raw",
+   "apparent_ev": 0.0399,
+   "realised_ev": 0.0213
+  },
+  {
+   "sigma_model": 0.2,
+   "model": "shrunk",
+   "apparent_ev": 0.026,
+   "realised_ev": 0.0298
+  },
+  {
+   "sigma_model": 0.4,
+   "model": "raw",
+   "apparent_ev": 0.0566,
+   "realised_ev": -0.0006
+  },
+  {
+   "sigma_model": 0.4,
+   "model": "shrunk",
+   "apparent_ev": 0.0182,
+   "realised_ev": 0.0096
+  },
+  {
+   "sigma_model": 0.8,
+   "model": "raw",
+   "apparent_ev": 0.1006,
+   "realised_ev": -0.0201
+  },
+  {
+   "sigma_model": 0.8,
+   "model": "shrunk",
+   "apparent_ev": 0.0104,
+   "realised_ev": -0.0203
+  }
+ ],
+ "seconds": 114.9
+}

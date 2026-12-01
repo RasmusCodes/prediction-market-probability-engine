@@ -1,0 +1,271 @@
+{
+ "study": "M",
+ "question": "Kalshi macro markets vs a model from public nowcasts (T-24h)",
+ "test_window_start": "2024-07-01",
+ "test_markets": 948,
+ "test_releases": 171,
+ "hypotheses": [
+  {
+   "id": "M-H1",
+   "claim": "model adds information beyond the market (encompassing)",
+   "coef": [
+    -0.27820252431427006,
+    0.9663276195135321,
+    0.048896455157698
+   ],
+   "se_cluster": [
+    0.20964978986866084,
+    0.08952068952692761,
+    0.10637901605856402
+   ],
+   "t_model": 0.45964379977701064,
+   "p_one_sided": 0.3231795896626748,
+   "clusters": 171,
+   "p_holm": 0.6463591793253496
+  },
+  {
+   "id": "M-H2",
+   "claim": "market log loss differs from model log loss (two-sided)",
+   "mean_diff_market_minus_model": -0.09214783188158887,
+   "dm_stat": -4.721436455170688,
+   "p_two_sided": 4.874681503190849e-06,
+   "releases": 171,
+   "p_holm": 1.4624044509572546e-05
+  },
+  {
+   "id": "M-H3",
+   "claim": "2c rule earns positive mean P&L per contract after fees",
+   "n": 636,
+   "clusters": 169,
+   "mean": -0.046498427672955985,
+   "se": 0.02438458399418755,
+   "t": -1.9068780375355028,
+   "p_one_sided": 0.9708784611529473,
+   "bootstrap": {
+    "point": -0.046498427672955985,
+    "lo": -0.09621268237934906,
+    "hi": -0.0008177295880037248,
+    "se": 0.02475035613784844,
+    "n_boot": 4000,
+    "n_clusters": 169
+   },
+   "mean_apparent_ev": 0.16140592499913198,
+   "edge_realisation": -0.2880837718516594,
+   "p_holm": 0.9708784611529473
+  }
+ ],
+ "trading_sensitivity": {
+  "0.0": {
+   "n": 729,
+   "clusters": 169,
+   "mean": -0.04005898491083677,
+   "se": 0.02169839923873654,
+   "t": -1.8461723590799473,
+   "p_one_sided": 0.9666866058954844,
+   "mean_apparent_ev": 0.14206443499121676,
+   "by_family": {
+    "core_mom": {
+     "size": 71,
+     "mean": 0.0027
+    },
+    "core_yoy": {
+     "size": 77,
+     "mean": -0.0569
+    },
+    "cpi_mom": {
+     "size": 100,
+     "mean": -0.0299
+    },
+    "cpi_yoy": {
+     "size": 119,
+     "mean": -0.0582
+    },
+    "gdp": {
+     "size": 55,
+     "mean": 0.0014
+    },
+    "payrolls": {
+     "size": 210,
+     "mean": -0.07
+    },
+    "u3": {
+     "size": 97,
+     "mean": -0.0048
+    }
+   }
+  },
+  "0.02": {
+   "n": 636,
+   "clusters": 169,
+   "mean": -0.046498427672955985,
+   "se": 0.02438458399418755,
+   "t": -1.9068780375355028,
+   "p_one_sided": 0.9708784611529473,
+   "mean_apparent_ev": 0.16140592499913198,
+   "by_family": {
+    "core_mom": {
+     "size": 66,
+     "mean": 0.003
+    },
+    "core_yoy": {
+     "size": 67,
+     "mean": -0.0609
+    },
+    "cpi_mom": {
+     "size": 92,
+     "mean": -0.0402
+    },
+    "cpi_yoy": {
+     "size": 107,
+     "mean": -0.0554
+    },
+    "gdp": {
+     "size": 40,
+     "mean": -0.0071
+    },
+    "payrolls": {
+     "size": 184,
+     "mean": -0.0753
+    },
+    "u3": {
+     "size": 80,
+     "mean": -0.0241
+    }
+   }
+  },
+  "0.05": {
+   "n": 540,
+   "clusters": 167,
+   "mean": -0.04941296296296298,
+   "se": 0.025693044042615742,
+   "t": -1.9232039177998612,
+   "p_one_sided": 0.9719169999314469,
+   "mean_apparent_ev": 0.1837860454724246,
+   "by_family": {
+    "core_mom": {
+     "size": 53,
+     "mean": 0.0028
+    },
+    "core_yoy": {
+     "size": 57,
+     "mean": -0.0561
+    },
+    "cpi_mom": {
+     "size": 84,
+     "mean": -0.0552
+    },
+    "cpi_yoy": {
+     "size": 96,
+     "mean": -0.0538
+    },
+    "gdp": {
+     "size": 30,
+     "mean": 0.0442
+    },
+    "payrolls": {
+     "size": 160,
+     "mean": -0.0853
+    },
+    "u3": {
+     "size": 60,
+     "mean": -0.0253
+    }
+   }
+  }
+ },
+ "diagnostics": {
+  "n_markets": 3548,
+  "n_with_sources": 3548,
+  "train_markets": 1743,
+  "scales": {
+   "cpi_mom": {
+    "sd": 0.20348816563749766,
+    "bias": 0.006878438041812485,
+    "n": 36
+   },
+   "core_mom": {
+    "sd": 0.14169175613756466,
+    "bias": -0.027470547935044498,
+    "n": 36
+   },
+   "cpi_yoy": {
+    "sd": 0.21285362162375437,
+    "bias": 0.007363959233720019,
+    "n": 36
+   },
+   "core_yoy": {
+    "sd": 0.15967604935702195,
+    "bias": -0.012345409387005013,
+    "n": 36
+   },
+   "gdp": {
+    "sd": 0.7268107794855083,
+    "bias": -0.0342853488883057,
+    "n": 12
+   },
+   "payrolls": {
+    "sd": 88.95600000000003,
+    "bias": 21.333333333333343,
+    "n": 15
+   }
+  },
+  "kalshi_era_scales": {
+   "core_mom": {
+    "sd": 0.16972112212504417,
+    "bias": -0.052754165083787996,
+    "n": 24
+   },
+   "core_yoy": {
+    "sd": 0.1194155045460931,
+    "bias": -0.05684877549477019,
+    "n": 18
+   },
+   "cpi_mom": {
+    "sd": 0.19089438158750988,
+    "bias": 0.004134050460515015,
+    "n": 36
+   },
+   "cpi_yoy": {
+    "sd": 0.18056710531484435,
+    "bias": -0.09883407619125029,
+    "n": 19
+   },
+   "gdp": {
+    "sd": 1.0633754938924507,
+    "bias": -0.39238920097703045,
+    "n": 12
+   },
+   "payrolls": {
+    "sd": 88.95600000000003,
+    "bias": 21.333333333333343,
+    "n": 15
+   }
+  },
+  "chosen_aggregator": "best_single",
+  "cv_logloss": {
+   "best_single": 0.22341708395727822,
+   "linear_pool": 0.3934086274331587,
+   "median": 0.3934086274331587,
+   "log_pool": 0.3952519096264573,
+   "extremized": 0.38950543675245924,
+   "naive_bayes": 0.5532297578731038,
+   "dependence_adjusted_bayes": 0.5532297578731038,
+   "stacking": 0.23205701919565172,
+   "bma": 0.22341708395727822,
+   "optimal_linear": 0.22341708395727822
+  },
+  "aggregator": {
+   "name": "best_single",
+   "source_index": 0
+  },
+  "two_sided_share": 0.471815107102593,
+  "quote_age_median_h": 6.985833333333334
+ },
+ "deviations": [
+  "Quotes: last hourly candle at or before T within 72 hours (the API omits some hours); median age reported.",
+  "Normal fits use median and 1.4826 x MAD.",
+  "Payroll and U3 histories use BLS latest-vintage data (revised), not first prints.",
+  "Nowcast error scales use every release in the training window (2021-07 to the split) from the Cleveland and GDPNow archives, not only releases that had Kalshi markets.",
+  "Validation-stage check (training markets only) before the test: the 2013-2024 archive gave error scales about half those of 2021-2024, so the training-window rule was kept as written."
+ ]
+}

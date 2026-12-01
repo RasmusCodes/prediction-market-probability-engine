@@ -1,0 +1,211 @@
+{
+ "study": "E",
+ "question": "P(quarterly EPS beats the consensus mean), S&P 500 ever-members",
+ "data_stats": {
+  "actuals": 120643,
+  "matched_with_consensus": 115262,
+  "screened_out": 1230,
+  "panel": 114032
+ },
+ "test_window": [
+  "2012-01-01",
+  "2026-08-20"
+ ],
+ "n_test": 41814,
+ "test_quarters": 59,
+ "test_beat_rate": 0.7050270244415746,
+ "beat_rate_by_year": {
+  "2012": 0.6267,
+  "2013": 0.6522,
+  "2014": 0.6622,
+  "2015": 0.6607,
+  "2016": 0.6764,
+  "2017": 0.6991,
+  "2018": 0.7487,
+  "2019": 0.6866,
+  "2020": 0.7282,
+  "2021": 0.807,
+  "2022": 0.7136,
+  "2023": 0.7253,
+  "2024": 0.7263,
+  "2025": 0.7524,
+  "2026": 0.7587
+ },
+ "best_by_log_loss": "stacking",
+ "hypotheses": [
+  {
+   "a": "dependence_adjusted_bayes",
+   "b": "linear_pool",
+   "units": 59,
+   "mean_diff": -0.0231097623405344,
+   "dm_stat": -11.842169460009545,
+   "p_value": 2.0445426588230605e-17,
+   "one_sided": true,
+   "p_holm": 8.178170635292242e-17
+  },
+  {
+   "a": "dependence_adjusted_bayes",
+   "b": "naive_bayes",
+   "units": 59,
+   "mean_diff": -0.001865893025415341,
+   "dm_stat": -3.2820480193090864,
+   "p_value": 0.0008740882620699301,
+   "one_sided": true,
+   "p_holm": 0.0017481765241398601
+  },
+  {
+   "a": "p_firm_eb",
+   "b": "p_firm_raw",
+   "units": 59,
+   "mean_diff": -0.001187871226204184,
+   "dm_stat": -1.7303655805579714,
+   "p_value": 0.04444148849297092,
+   "one_sided": true,
+   "p_holm": 0.04444148849297092
+  },
+  {
+   "a": "prior_rolling",
+   "b": "prior_expanding",
+   "units": 59,
+   "mean_diff": -0.027095732688776478,
+   "dm_stat": -5.101908252192924,
+   "p_value": 1.940052601113345e-06,
+   "one_sided": true,
+   "p_holm": 5.820157803340035e-06
+  }
+ ],
+ "bootstrap_logloss_diff": {
+  "dependence_adjusted_bayes-linear_pool": {
+   "point": -0.022875758918990078,
+   "lo": -0.02551140788606725,
+   "hi": -0.020251938596477805,
+   "se": 0.001337253053211681,
+   "n_boot": 2000,
+   "n_clusters": 59
+  },
+  "dependence_adjusted_bayes-naive_bayes": {
+   "point": -0.0019422032931271276,
+   "lo": -0.002831004391503682,
+   "hi": -0.0010741219454400916,
+   "se": 0.0004423697460544061,
+   "n_boot": 2000,
+   "n_clusters": 59
+  },
+  "p_firm_eb-p_firm_raw": {
+   "point": -0.0011656956759916591,
+   "lo": -0.00211057767233017,
+   "hi": -0.00017812818502274512,
+   "se": 0.000502596842035797,
+   "n_boot": 2000,
+   "n_clusters": 59
+  },
+  "prior_rolling-prior_expanding": {
+   "point": -0.02637696366410862,
+   "lo": -0.03296496863490097,
+   "hi": -0.02013172384880839,
+   "se": 0.0033388252125689903,
+   "n_boot": 2000,
+   "n_clusters": 59
+  },
+  "stacking-linear_pool": {
+   "point": -0.02356232828360313,
+   "lo": -0.025941946185389437,
+   "hi": -0.021148854047238885,
+   "se": 0.0012458687964194387,
+   "n_boot": 2000,
+   "n_clusters": 59
+  }
+ },
+ "eb_priors": [
+  {
+   "year": 2022,
+   "a": 3.3930716726591403,
+   "b": 1.7543424140333763,
+   "mean": 0.6591798552658052,
+   "strength": 5.147414086692517,
+   "firms": 1329
+  },
+  {
+   "year": 2023,
+   "a": 3.2310206495748885,
+   "b": 1.6511736609042766,
+   "mean": 0.6617968159603583,
+   "strength": 4.882194310479165,
+   "firms": 1330
+  },
+  {
+   "year": 2024,
+   "a": 3.113130977866066,
+   "b": 1.5865184138540172,
+   "mean": 0.6624177078721722,
+   "strength": 4.699649391720083,
+   "firms": 1336
+  },
+  {
+   "year": 2025,
+   "a": 3.24949652797337,
+   "b": 1.7497672600986385,
+   "mean": 0.6499950124109284,
+   "strength": 4.9992637880720086,
+   "firms": 1339
+  },
+  {
+   "year": 2026,
+   "a": 3.044398481987468,
+   "b": 1.6032388735609953,
+   "mean": 0.6550421749995168,
+   "strength": 4.647637355548463,
+   "firms": 1341
+  }
+ ],
+ "aggregator_last_year": {
+  "year": 2026,
+  "n_train": 85669,
+  "dab_weights": [
+   0.9592656266496858,
+   0.9428495964646366,
+   0.4302245520902371,
+   0.7900961008355274
+  ],
+  "dab_shrinkage": 0.0,
+  "effective_sources": 3.627890192474969,
+  "llr_corr": [
+   [
+    1.0,
+    0.01969499844879612,
+    0.1680369120946391,
+    -0.0326657070043085
+   ],
+   [
+    0.01969499844879612,
+    1.0,
+    0.0827857482536352,
+    0.10519671990869581
+   ],
+   [
+    0.1680369120946391,
+    0.0827857482536352,
+    1.0,
+    -0.037452340407225546
+   ],
+   [
+    -0.0326657070043085,
+    0.10519671990869581,
+    -0.037452340407225546,
+    1.0
+   ]
+  ],
+  "stacking": [
+   -0.09696912733972655,
+   0.989567609998405,
+   0.713092760606463,
+   0.5311371395899471,
+   1.0087365358671079
+  ],
+  "extremized_d": 1.1288581859746651,
+  "best_single": 0
+ },
+ "deviations": [
+  "Source maps take the rolling prior's log-odds as an offset, and the rate-type sources (firm history, season) enter as log-odds relative to that prior. Adopted after the pre-registered 2006-2011 validation check (results/earnings_validation) showed that maps fitted without the offset inherit the lower beat rate of earlier training years: every pool's mean forecast was 0.56-0.60 against an observed 0.655. Decided before any test-period announcement was scored."
+ ]
+}

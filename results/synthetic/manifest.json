@@ -1,0 +1,20 @@
+{
+ "schema": "pmpe.experiment-manifest/1",
+ "experiment_id": "S-2026-12-01-dbd42f5a",
+ "study": "S",
+ "created_utc": "2026-12-01T06:04:30Z",
+ "model_version": "pmpe-1.0.0",
+ "code": {
+  "source_sha256": "1464edb40e889ffed4e262c2ab706246056e566abe1908a364f69cfbea1b57aa",
+  "git_commit": "b6c0c611ddb932d9e39ae2ae018082d8907c390d",
+  "git_dirty_src": true
+ },
+ "params": {
+  "reps": 1,
+  "test_n": 20000,
+  "prior": 0.3,
+  "kind": "synthetic simulation"
+ },
+ "data_inputs": {},
+ "preregistration": "docs/PREREGISTRATION.md (first commit aa789fc)"
+}

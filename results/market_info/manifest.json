@@ -1,0 +1,31 @@
+{
+ "schema": "pmpe.experiment-manifest/1",
+ "experiment_id": "I-2026-12-01-3bc1adcb",
+ "study": "I",
+ "created_utc": "2026-12-01T06:12:48Z",
+ "model_version": "pmpe-1.0.0",
+ "code": {
+  "source_sha256": "6abdd965824ae41d76fb7037fbe4ae5e7d3f527d7042446d7aac2bb9f81bb6cb",
+  "git_commit": "b6c0c611ddb932d9e39ae2ae018082d8907c390d",
+  "git_dirty_src": true
+ },
+ "params": {
+  "horizons": [
+   "30d",
+   "7d",
+   "1d",
+   "1h"
+  ],
+  "domains": [
+   "macro",
+   "recession",
+   "earnings",
+   "mna",
+   "regulatory",
+   "product",
+   "political"
+  ]
+ },
+ "data_inputs": {},
+ "preregistration": "docs/PREREGISTRATION.md (first commit aa789fc)"
+}

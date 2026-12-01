@@ -1,0 +1,91 @@
+{
+ "study": "I",
+ "kind": "descriptive",
+ "domains": {
+  "macro": {
+   "markets": 4778,
+   "train": 2360,
+   "test": 2418,
+   "base_rate": 0.48686440677966103,
+   "series": 10
+  },
+  "earnings": {
+   "markets": 1910,
+   "train": 954,
+   "test": 956,
+   "base_rate": 0.5513626834381551,
+   "series": 191
+  },
+  "regulatory": {
+   "markets": 117,
+   "train": 49,
+   "test": 68,
+   "base_rate": 0.30612244897959184,
+   "series": 21
+  },
+  "product": {
+   "markets": 697,
+   "train": 342,
+   "test": 355,
+   "base_rate": 0.26608187134502925,
+   "series": 39
+  },
+  "political": {
+   "markets": 577,
+   "train": 288,
+   "test": 289,
+   "base_rate": 0.21875,
+   "series": 84
+  }
+ },
+ "balanced_skill": {
+  "earnings": {
+   "1d": 0.256,
+   "1h": 0.347,
+   "7d": 0.167
+  },
+  "macro": {
+   "1d": 0.348,
+   "1h": 0.358,
+   "7d": 0.318
+  },
+  "regulatory": {
+   "1d": 0.545,
+   "1h": 0.652,
+   "7d": 0.48
+  }
+ },
+ "skill_by_domain_horizon": {
+  "earnings": {
+   "1d": 0.301,
+   "1h": 0.33,
+   "30d": 0.202,
+   "7d": 0.214
+  },
+  "macro": {
+   "1d": 0.42,
+   "1h": 0.409,
+   "30d": 0.401,
+   "7d": 0.432
+  },
+  "political": {
+   "1d": 0.511,
+   "1h": 0.502,
+   "30d": 0.448,
+   "7d": 0.424
+  },
+  "product": {
+   "1d": 0.756,
+   "1h": null,
+   "30d": 0.714,
+   "7d": 0.77
+  },
+  "regulatory": {
+   "1d": 0.385,
+   "1h": 0.719,
+   "30d": 0.401,
+   "7d": 0.399
+  }
+ },
+ "note": "Base rate from the earlier half of each domain's markets (by close date); scores on the later half."
+}
