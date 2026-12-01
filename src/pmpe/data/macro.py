@@ -179,10 +179,65 @@ def cleveland_nowcasts(kind: str = "month") -> pd.DataFrame:
 
 
 def gdpnow_history() -> dict:
+    """GDPNow daily nowcasts of real GDP growth (SAAR, %) per quarter, and the BEA advance estimates.
+
+    Returns {"nowcasts": frame(date, quarter_end, gdp), "track": frame(quarter_end, final_nowcast, advance)}.
+    The GDP column of the tracking archives is the one headed "GDP" (components precede it).
+    """
     p = sources.get("gdpnow")
     _track("gdpnow", p)
-    xl = pd.ExcelFile(p)
-    return {sh: xl.parse(sh, header=None) for sh in xl.sheet_names}
+    parts = []
+    for sh in ("TrackingDeepArchives", "TrackingArchives"):
+        df = pd.read_excel(p, sheet_name=sh)
+        gcol = [c for c in df.columns if str(c).strip().upper() == "GDP"]
+        if not gcol:
+            gcol = [c for c in df.columns if "GDP" in str(c).upper() and "NOMINAL" not in str(c).upper()]
+        parts.append(pd.DataFrame({"date": pd.to_datetime(df["Forecast Date"]),
+                                   "quarter_end": pd.to_datetime(df["Quarter being forecasted"]),
+                                   "gdp": pd.to_numeric(df[gcol[0]], errors="coerce")}))
+    now = pd.concat(parts).dropna().drop_duplicates(["date", "quarter_end"], keep="last")
+    tr = pd.read_excel(p, sheet_name="TrackRecord")
+    tr = tr.rename(columns={tr.columns[0]: "quarter_end", tr.columns[1]: "final_nowcast", tr.columns[2]: "advance"})
+    tr["quarter_end"] = pd.to_datetime(tr["quarter_end"], errors="coerce")
+    tr = tr.dropna(subset=["quarter_end", "advance"])[["quarter_end", "final_nowcast", "advance"]]
+    return {"nowcasts": now.sort_values(["quarter_end", "date"]).reset_index(drop=True),
+            "track": tr.sort_values("quarter_end").reset_index(drop=True)}
+
+
+def bls_series(series_ids: list[str], start_year: int = 2006) -> pd.DataFrame:
+    """Monthly values from the BLS public API v1 (no key; latest vintage, i.e. revised data)."""
+    import requests
+
+    from .provenance import USER_AGENT, data_root, utcnow
+    end_year = pd.Timestamp.today().year
+    rows = []
+    raw_dir = data_root() / "raw" / "bls"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    for y0 in range(start_year, end_year + 1, 10):
+        y1 = min(y0 + 9, end_year)
+        cache = raw_dir / f"{'_'.join(series_ids)}_{y0}_{y1}.json"
+        if not cache.exists():
+            r = requests.post("https://api.bls.gov/publicAPI/v1/timeseries/data/",
+                              json={"seriesid": series_ids, "startyear": str(y0), "endyear": str(y1)},
+                              headers={"User-Agent": USER_AGENT}, timeout=60)
+            r.raise_for_status()
+            cache.write_text(r.text, encoding="utf-8")
+            (raw_dir / (cache.name + ".prov.json")).write_text(json.dumps(
+                {"url": "https://api.bls.gov/publicAPI/v1/timeseries/data/", "series": series_ids,
+                 "years": [y0, y1], "retrieved_utc": utcnow(), "terms": "BLS public data"}), encoding="utf-8")
+        _track(f"bls_{cache.name}", cache)
+        d = json.loads(cache.read_text(encoding="utf-8"))
+        for s in d.get("Results", {}).get("series", []):
+            for o in s.get("data", []):
+                if not str(o.get("period", "")).startswith("M") or o["period"] == "M13":
+                    continue
+                try:
+                    val = float(o["value"])
+                except (TypeError, ValueError):  # "-" = not collected (e.g. October 2025 shutdown)
+                    continue
+                rows.append({"series": s["seriesID"], "month": pd.Timestamp(int(o["year"]), int(o["period"][1:]), 1),
+                             "value": val})
+    return pd.DataFrame(rows).drop_duplicates(["series", "month"]).sort_values(["series", "month"])
 
 
 _ = np

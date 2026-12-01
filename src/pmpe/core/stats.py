@@ -29,7 +29,7 @@ import numpy as np
 from .special import expit, norm_cdf
 
 __all__ = [
-    "LogitFit", "logistic_irls", "newey_west_lrv", "diebold_mariano", "moving_block_indices",
+    "LogitFit", "logistic_irls", "logit_cluster_cov", "newey_west_lrv", "diebold_mariano", "moving_block_indices",
     "stationary_bootstrap_indices", "bootstrap_ci", "cluster_bootstrap_ci", "holm", "wilson_interval",
     "t_sf", "paired_mean_test",
 ]
@@ -111,6 +111,30 @@ def logistic_irls(X, y, *, weights=None, l2: float = 0.0, offset=None, max_iter:
     H = (X * W[:, None]).T @ X + np.diag(pen) + 1e-12 * np.eye(k)
     cov = np.linalg.inv(H)
     return LogitFit(coef=b, cov=cov, loglik=ll_old, iterations=it, converged=converged)
+
+
+def logit_cluster_cov(X, y, fit: LogitFit, groups) -> np.ndarray:
+    """Cluster-robust (sandwich) covariance of logistic-regression coefficients.
+
+    bread = (X'WX)^-1, meat = sum_g (sum_{i in g} x_i (y_i - p_i)) (...)' , V = c * bread meat bread with the
+    small-sample factor c = G/(G-1) (n-1)/(n-k). Observations in one cluster (e.g. every strike of one data
+    release) share a shock, so their scores are summed before squaring.
+    """
+    X = np.asarray(X, dtype=float)
+    y = np.asarray(y, dtype=float)
+    p = expit(X @ fit.coef)
+    W = p * (1 - p)
+    bread = np.linalg.inv((X * W[:, None]).T @ X)
+    s = X * (y - p)[:, None]
+    groups = np.asarray(groups)
+    uniq, inv = np.unique(groups, return_inverse=True)
+    S = np.zeros((uniq.size, X.shape[1]))
+    np.add.at(S, inv, s)
+    meat = S.T @ S
+    n, k = X.shape
+    G = uniq.size
+    c = (G / (G - 1)) * ((n - 1) / (n - k))
+    return c * bread @ meat @ bread
 
 
 def newey_west_lrv(x, lags: int | None = None) -> float:
