@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>pmpe.js parity</title></head>
+<body>
+<pre id="out">running...</pre>
+<script src="../pmpe.js"></script>
+<script src="parity_core.js"></script>
+<script src="golden.js"></script>
+<script>
+  const res = runParity(window.PMPE, window.GOLDEN);
+  const lines = [`${res.passed}/${res.total} parity checks match the Python engine`];
+  for (const f of res.failures) lines.push("FAIL " + f.name + " got " + JSON.stringify(f.got) + " expected " + JSON.stringify(f.expected));
+  document.getElementById("out").textContent = lines.join("\n");
+  document.title = res.failures.length ? "FAIL" : "PASS";
+</script>
+</body></html>
