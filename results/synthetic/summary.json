@@ -2,92 +2,90 @@
  "s1_mean_regret_by_rho": {
   "0.0": {
    "naive_bayes": 0.0,
-   "dependence_adjusted_bayes": 0.00113,
-   "linear_pool": 0.16407,
+   "dependence_adjusted_bayes": 0.00128,
+   "linear_pool": 0.16403,
    "log_pool": 0.14567,
-   "stacking": 0.01684
+   "stacking": 0.01336
   },
   "0.3": {
-   "naive_bayes": 0.10336,
-   "dependence_adjusted_bayes": 0.00596,
-   "linear_pool": 0.06324,
-   "log_pool": 0.05191,
-   "stacking": 0.01813
+   "naive_bayes": 0.10225,
+   "dependence_adjusted_bayes": 0.00455,
+   "linear_pool": 0.06326,
+   "log_pool": 0.05193,
+   "stacking": 0.01692
   },
   "0.6": {
-   "naive_bayes": 0.27735,
-   "dependence_adjusted_bayes": 0.00798,
-   "linear_pool": 0.04721,
-   "log_pool": 0.04097,
-   "stacking": 0.0169
+   "naive_bayes": 0.27642,
+   "dependence_adjusted_bayes": 0.00484,
+   "linear_pool": 0.04668,
+   "log_pool": 0.04048,
+   "stacking": 0.01694
   },
   "0.9": {
-   "naive_bayes": 0.52592,
-   "dependence_adjusted_bayes": 0.00621,
-   "linear_pool": 0.12493,
-   "log_pool": 0.12155,
-   "stacking": 0.02714
+   "naive_bayes": 0.52643,
+   "dependence_adjusted_bayes": 0.00617,
+   "linear_pool": 0.12487,
+   "log_pool": 0.12153,
+   "stacking": 0.02741
   }
  },
  "s1_mean_regret_by_n": {
   "50": {
-   "naive_bayes": 0.22606,
-   "dependence_adjusted_bayes": 0.01776,
-   "linear_pool": 0.0995,
-   "log_pool": 0.08954,
-   "stacking": 0.05805
+   "naive_bayes": 0.22621,
+   "dependence_adjusted_bayes": 0.01327,
+   "linear_pool": 0.09972,
+   "log_pool": 0.08991,
+   "stacking": 0.05296
   },
   "200": {
-   "naive_bayes": 0.22542,
-   "dependence_adjusted_bayes": 0.00279,
-   "linear_pool": 0.10041,
-   "log_pool": 0.09056,
-   "stacking": 0.01667
+   "naive_bayes": 0.22607,
+   "dependence_adjusted_bayes": 0.00286,
+   "linear_pool": 0.09974,
+   "log_pool": 0.08992,
+   "stacking": 0.01738
   },
   "1000": {
-   "naive_bayes": 0.22713,
-   "dependence_adjusted_bayes": 0.00062,
-   "linear_pool": 0.10038,
-   "log_pool": 0.09062,
-   "stacking": 0.00364
+   "naive_bayes": 0.22674,
+   "dependence_adjusted_bayes": 0.00059,
+   "linear_pool": 0.09981,
+   "log_pool": 0.09,
+   "stacking": 0.00365
   },
   "5000": {
-   "naive_bayes": 0.22802,
+   "naive_bayes": 0.22608,
    "dependence_adjusted_bayes": 0.00011,
-   "linear_pool": 0.09917,
-   "log_pool": 0.08937,
-   "stacking": 0.00065
+   "linear_pool": 0.09957,
+   "log_pool": 0.08977,
+   "stacking": 0.00064
   }
  },
  "s1_best_counts": {
-  "dependence_adjusted_bayes": 57,
-  "naive_bayes": 22,
-  "log_pool": 9,
-  "stacking": 3,
-  "optimal_linear": 2,
-  "extremized": 2,
+  "dependence_adjusted_bayes": 58,
+  "naive_bayes": 24,
+  "log_pool": 12,
+  "bma": 1,
   "best_single": 1
  },
  "s2_regret": {
   "2": {
-   "raw": 0.62582,
-   "pooled": 0.08128,
-   "empirical_bayes": 0.05362
+   "raw": 0.64078,
+   "pooled": 0.08291,
+   "empirical_bayes": 0.05363
   },
   "5": {
-   "raw": 0.17354,
-   "pooled": 0.07986,
-   "empirical_bayes": 0.03702
+   "raw": 0.17583,
+   "pooled": 0.08328,
+   "empirical_bayes": 0.03556
   },
   "20": {
-   "raw": 0.02611,
-   "pooled": 0.08147,
-   "empirical_bayes": 0.01484
+   "raw": 0.02797,
+   "pooled": 0.08329,
+   "empirical_bayes": 0.01524
   },
   "100": {
-   "raw": 0.00545,
-   "pooled": 0.08377,
-   "empirical_bayes": 0.00445
+   "raw": 0.00511,
+   "pooled": 0.0829,
+   "empirical_bayes": 0.00425
   }
  },
  "s3": [
@@ -140,5 +138,5 @@
    "realised_ev": -0.0203
   }
  ],
- "seconds": 114.9
+ "seconds": 33439.8
 }
