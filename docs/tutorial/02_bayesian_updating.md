@@ -116,6 +116,8 @@ January. On the 2012-2026 test set the shrunk firm history beats the raw firm fr
   the end. The continued fraction for $I_x(a,b)$ converges fast only for $x < (a+1)/(a+b+2)$; otherwise the code
   uses the symmetry $I_x(a,b) = 1 - I_{1-x}(b,a)$.
 
+![Prior, likelihood and posterior after three beats in three quarters](figures/beta_update.svg)
+
 ## In the terminal
 
 *Bayesian updating* tab, upper panel: set the prior mean and strength and the observed successes and trials; the

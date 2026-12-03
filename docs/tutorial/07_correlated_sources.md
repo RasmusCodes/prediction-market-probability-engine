@@ -112,6 +112,8 @@ for correlated sources to $10^{-9}$; the equicorrelated weight and $k_{\text{eff
 * The method needs individually calibrated sources; the studies calibrate each source on training data first.
 * Correlation estimated from a handful of events is noise; shrinkage and cross-validation are not optional.
 
+![Excess log loss of four aggregators as the sources' correlation rises (simulation S1)](figures/s1_regret.svg)
+
 ## In the terminal
 
 *Evidence tree* tab: put two items in one group, raise $\rho$, and watch the adjusted posterior move toward the

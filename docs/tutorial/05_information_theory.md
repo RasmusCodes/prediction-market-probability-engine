@@ -70,6 +70,8 @@ the naive sense - has negative growth (`test_kelly_growth_identity_and_simulatio
 * Plug-in mutual information from binned data is biased upward by about $(\text{bins} - 1)(\text{classes} - 1)/2N$
   nats; `binned_mutual_information` subtracts that first-order term.
 
+![Log-loss skill of Kalshi prices over the base rate, same markets at 7 days, 1 day and 1 hour before close](figures/info_flow.svg)
+
 ## In the terminal
 
 *Market vs model* tab: the growth-rate view of an edge; *Overview*: bits per market by domain and horizon (study I).

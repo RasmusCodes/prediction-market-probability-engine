@@ -72,6 +72,8 @@ within 8 quarters is 18.6%; the mean time between recession quarters is $1/0.057
 * Transition matrices estimated from rare events (recessions, deal failures) are noisy; the Dirichlet prior keeps them
   sensible.
 
+![n-step state probabilities of the illustrative business-cycle chain](figures/markov_flow.svg)
+
 ## In the terminal
 
 *Scenario simulator* tab: edit a 3-state chain and see the n-step distributions, the stationary law and hitting

@@ -95,6 +95,8 @@ $0.3 \pm 0.05$ (`test_platt_recovers_known_slope_and_matches_statsmodels`).
   on earlier data only.
 * IRLS can diverge under (quasi-)separation; step halving and the ridge term keep it stable.
 
+![Reliability of the Kalshi price and the nowcast model on the study M test markets](figures/reliability_macro.svg)
+
 ## In the terminal
 
 *Calibration* tab: reliability diagrams with Wilson bars for each study and each aggregator, Murphy bars, slopes.

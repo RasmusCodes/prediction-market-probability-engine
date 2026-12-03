@@ -67,6 +67,8 @@ errors below plain Monte Carlo's; the importance-sampling tail estimate within 3
 * A Gaussian copula has no tail dependence: joint extremes are rarer than in many real crises. Treat its tail
   numbers as optimistic.
 
+![Running Monte Carlo estimate with its two-standard-error band](figures/mc_convergence.svg)
+
 ## In the terminal
 
 *Scenario simulator* tab: set probabilities, a correlation and positions; the histogram of P&L, P(all), P(none), the

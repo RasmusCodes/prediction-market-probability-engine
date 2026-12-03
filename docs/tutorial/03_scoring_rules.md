@@ -103,6 +103,10 @@ ensemble CRPS against the brute-force double sum; RPS of a ladder against the su
 * Scores are averages over events: with 14 recessions (study R) differences of 0.03 nats are noise. The tests and
   bootstrap intervals in the results files say how much is.
 
+![Expected loss against the reported probability for a belief of 0.7](figures/properness.svg)
+
+![Murphy decomposition of the recession forecasts](figures/murphy_recession.svg)
+
 ## In the terminal
 
 *Calibration* tab: reliability diagrams and Murphy bars for every study; the *Math* tab plots the expected loss of

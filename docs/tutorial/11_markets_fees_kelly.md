@@ -109,6 +109,10 @@ contract on 636 trades, against an apparent edge of +16.1 cents: realised edge w
 divergence; sizing respects every cap; the portfolio optimiser matches SLSQP. The browser calculator reproduces the
 Python EV and sizing numbers (`web/test/golden.json`).
 
+![Expected log growth against the fraction bet: Kelly optimum and double Kelly](figures/kelly_growth.svg)
+
+![Apparent and realised edge as model noise grows, raw and shrunk toward the market (simulation S3)](figures/s3_edge.svg)
+
 ## In the terminal
 
 *Market vs model* tab: the calculator with the no-trade band, Kelly and constraints; study M's evidence and the S3
