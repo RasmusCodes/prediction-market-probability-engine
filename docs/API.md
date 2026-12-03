@@ -1,0 +1,70 @@
+# Interfaces
+
+Four ways in: the Python package, the `pmpe` command, an HTTP API and the browser engine. None of them can trade.
+
+## Python
+
+```python
+import numpy as np
+from pmpe.core.aggregation import DependenceAdjustedBayes, naive_bayes_pool, grouped_evidence_llr
+from pmpe.core.bayes import BetaBinomial
+from pmpe.markets.compare import compare_model_to_market
+from pmpe.markets.contracts import KalshiFee
+from pmpe.markets.implied import Quote
+from pmpe.ledger import Ledger
+
+BetaBinomial(6, 4).update(3, 3).mean                       # 0.692: three beats move a 60% prior to 69%
+naive_bayes_pool(np.array([[0.62, 0.71]]), prior=0.4)      # adds the two log-likelihood ratios
+DependenceAdjustedBayes(shrinkage="cv").fit(P_train, y_train, prior_train).predict(P_test, prior_test)
+grouped_evidence_llr([{"llr": 0.9, "group": "rates", "rho": 0.6}, {"llr": 0.5, "group": "rates", "rho": 0.6}])
+compare_model_to_market(0.55, Quote(bid=0.40, ask=0.44, bid_size=500, ask_size=500), KalshiFee())
+Ledger("ledger/forecasts.jsonl").verify()
+```
+
+## Command line
+
+| Command | What it does |
+|---|---|
+| `pmpe collect kalshi [--domains macro,...] [--max-minutes N]` | settled Kalshi markets and candles into `data/kalshi/` |
+| `pmpe collect macro` | public macro files with provenance into `data/raw/` |
+| `pmpe study recession\|earnings\|macro\|info\|synthetic [--validate]` | run a study, write `results/<study>/` |
+| `pmpe live forecast [--series ...] [--max-days 7] [--dry-run]` | record forecasts for open Kalshi macro markets |
+| `pmpe live resolve \| verify \| anchor \| summary` | settle, check the chain, anchor the head hash, score |
+| `pmpe export web \| platform` | terminal data bundle; project metadata for the research platform |
+| `pmpe serve [--port 8823]` | start the HTTP API (install the `api` extra) |
+
+## HTTP API
+
+`pmpe serve` starts FastAPI on `127.0.0.1:8823`; interactive documentation at `/docs`.
+
+| Method and path | Body / query | Returns |
+|---|---|---|
+| `GET /health` | | status, package and model version |
+| `GET /studies` | | each study's experiment id, creation time and code commit |
+| `GET /studies/{R,E,M,I,S}` | | `summary.json` and `manifest.json` of the study |
+| `GET /ledger` | | all ledger records, verification, scores |
+| `GET /ledger/verify` | | `{ok, records, head, problems}` |
+| `POST /aggregate` | `{probabilities, prior, method: linear_pool\|log_pool\|naive_bayes\|dependence_adjusted\|extremized, covariance?, rho?, d?}` | combined probability, LLRs, weights and effective sources for the dependence-adjusted method |
+| `POST /evidence` | `{prior, items: [{llr, group?, rho?}]}` | group-level LLRs, naive and dependence-adjusted posteriors |
+| `POST /bayes/beta` | `{a, b, successes, trials}` | posterior parameters, mean, sd, 90% interval, weight on the prior mean |
+| `GET /threshold` | `mu, sd, strike, decimals` | payout threshold of the rounded contract and its probability under a normal forecast |
+| `POST /compare` | `{q, bid, ask, bid_size?, ask_size?, q_sd_logit?, taker_rate?, bankroll?, kelly_multiplier?, max_fraction?, min_edge?, max_loss?}` | EV of each side after fees, breakevens, no-trade band, P(edge > 0), constrained size and the binding limit, warnings |
+
+Example:
+
+```
+curl -s -X POST 127.0.0.1:8823/aggregate -H "content-type: application/json" \
+  -d '{"probabilities":[0.62,0.71,0.55],"prior":0.4,"method":"dependence_adjusted","rho":0.5}'
+```
+
+## Browser engine
+
+`web/pmpe.js` exposes `window.PMPE` (and `module.exports` under Node): special functions, Bayes and beta updating,
+scoring and Murphy decomposition, pools and dependence-adjusted weights, grouped evidence, Kalshi fees, Kelly and
+constrained sizing, model-vs-market comparison, rounding-aware thresholds, de-vigging, Markov chains, Bayesian-network
+queries by enumeration and seeded Monte Carlo. `web/test/parity.mjs` (Node) and `web/test/parity.html` (browser)
+check it against `web/test/golden.json`, written by `scripts/make_golden.py` from the Python engine.
+
+The terminal (`web/index.html`) loads `pmpe.js`, `data/terminal_data.js`, Plotly and KaTeX and opens on
+`#tab=overview|dashboard|explorer|bayes|evidence|market|calibration|scenarios|experiments|math`
+(`&event=<ticker>` prefills the calculator, `&q=2008Q4` selects a recession quarter).

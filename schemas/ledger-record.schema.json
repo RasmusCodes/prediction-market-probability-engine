@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RasmusCodes/prediction-market-probability-engine/schemas/ledger-record.schema.json",
+  "title": "pmpe forecast ledger record",
+  "description": "One line of ledger/forecasts.jsonl. hash = SHA-256 of the canonical JSON (sorted keys, no whitespace) of the record without its hash field; prev_hash links to the previous record (64 zeros for the first).",
+  "type": "object",
+  "required": ["schema", "seq", "type", "ts", "prev_hash", "hash"],
+  "properties": {
+    "schema": {"const": "pmpe.ledger-record/1"},
+    "seq": {"type": "integer", "minimum": 0},
+    "type": {"enum": ["forecast", "resolution", "void", "note"]},
+    "ts": {"type": "string", "description": "UTC time the record was written, ISO 8601 with Z"},
+    "prev_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "event_id": {"type": "string", "description": "venue ticker or engine event id"},
+    "question": {"type": "string"},
+    "domain": {"enum": ["earnings", "mna", "regulatory", "macro", "recession", "product", "political"]},
+    "p": {"type": "number", "minimum": 0, "maximum": 1, "description": "forecast probability of YES"},
+    "p_interval": {"type": ["array", "null"], "items": {"type": "number"}},
+    "close_time": {"type": "string", "description": "event close; forecasts at or after it are scored as late"},
+    "settlement": {"type": "object", "description": "venue, rule text, strike, payout threshold, decimals"},
+    "sources": {"type": "array", "items": {"type": "object"}},
+    "aggregator": {"type": "string"},
+    "model_version": {"type": "string"},
+    "code_commit": {"type": ["string", "null"]},
+    "market": {"type": ["object", "null"], "properties": {"venue": {"type": "string"}, "ticker": {"type": "string"}, "bid": {"type": ["number", "null"]}, "ask": {"type": ["number", "null"]}, "mid": {"type": ["number", "null"]}, "ts": {"type": "string"}}},
+    "outcome": {"type": "number", "description": "resolution records: 1 = YES, 0 = NO"},
+    "source": {"type": "string", "description": "resolution records: who settled it"},
+    "reason": {"type": "string", "description": "void records"},
+    "text": {"type": "string", "description": "note records"},
+    "extra": {"type": "object"}
+  },
+  "allOf": [
+    {"if": {"properties": {"type": {"const": "forecast"}}}, "then": {"required": ["event_id", "p", "close_time", "settlement", "sources", "aggregator", "model_version"]}},
+    {"if": {"properties": {"type": {"const": "resolution"}}}, "then": {"required": ["event_id", "outcome", "source"]}}
+  ]
+}

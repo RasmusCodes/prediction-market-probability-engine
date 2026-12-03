@@ -1,3 +1,111 @@
 # Prediction-market probability engine
 
-Work in progress. Full README follows when the build is complete.
+Estimates the probability of well-defined events from several sources, combines them with Bayes' rule without counting
+the same evidence twice, compares the result with prediction-market prices after spreads and fees, sizes positions under
+explicit risk limits, and keeps score of its own calibration in a tamper-evident forecast ledger. Every algorithm is
+written from first principles with NumPy, derived step by step in a twelve-chapter tutorial, and checked against a
+production library.
+
+**Project page:** [rasmuscodes.github.io/projects/probability-engine](https://rasmuscodes.github.io/projects/probability-engine/) ·
+**Terminal:** `web/index.html` (also embedded on the project page) · **Tutorial:** [docs/tutorial](docs/tutorial/README.md) ·
+**Results:** [docs/RESULTS.md](docs/RESULTS.md)
+
+Nothing here trades. Market access is read-only, and no strategy tested showed an edge after costs out of sample.
+
+## What it does
+
+* **Mathematical engine** (`src/pmpe/core`): conditional probability and Bayes' theorem, conjugate Bayesian updating and
+  empirical Bayes, discrete Bayesian networks (variable elimination, d-separation, likelihood weighting), Markov chains
+  (absorbing chains, hitting probabilities), Monte Carlo with variance reduction and Gaussian-copula correlated events,
+  proper scoring rules and the exact Murphy decomposition, calibration (PAVA isotonic, Platt, beta calibration,
+  Spiegelhalter), information theory (entropy, KL, mutual information, the Kelly growth identity), and probability
+  aggregation including **dependence-adjusted Bayes**, which weights correlated sources by $C^{-1}\operatorname{diag}(C)$.
+* **Market comparison** (`src/pmpe/markets`): contract terms with rounding-aware settlement (Kalshi's "CPI above 0.2%"
+  needs an unrounded 0.25%), Kalshi's fee schedule with per-fill rounding, implied probabilities (mid, microprice,
+  no-trade band, de-vigging, calibration maps), expected value after costs, P(edge > 0), and Kelly sizing under hard risk
+  limits.
+* **Calibration engine** (`src/pmpe/ledger`): append-only, hash-chained forecast ledger; forecasts recorded after an
+  event closes are excluded; the head hash is anchored in the public Git history.
+* **Seven forecasting domains** (corporate earnings, M&A, regulatory decisions, macro releases, recessions, product
+  launches, political events), mapped to Kalshi series and documented in the terminal's event explorer.
+* **Research terminal** (`web/`): ten tabs - overview, live probability dashboard, event explorer, Bayesian updating
+  visualiser, evidence tree with a Bayesian network, market-vs-model calculator, calibration dashboards, scenario
+  simulator, experiment comparison with downloads, and the mathematics - all computed in the browser by `pmpe.js`, a
+  port of the core that matches the Python engine on 61 of 61 reference values.
+
+## What the pre-registered studies found
+
+| Study | Data | Finding |
+|---|---|---|
+| R - recession next quarter | NBER, SPF, NY Fed, FRED; 1990-2024 (14 events) | Naive Bayes worst (log loss 0.497 vs 0.356 for the base rate); dependence adjustment recovers most of it (0.293) but does not beat the linear pool (0.266); the SPF survey alone is best (0.239). |
+| E - EPS beats the consensus | I/B/E/S, S&P 500 ever-members, 2012-2026 (41,814 announcements) | All four hypotheses supported: dependence-adjusted Bayes beats the linear pool (-0.023 nats, Holm p 8e-17) and naive Bayes (-0.002, p 0.002); shrinking firm histories helps; a rolling base rate beats an all-history one. |
+| M - Kalshi macro markets | 948 markets, 171 releases, 2024-2026 | The market beats a model built from the Cleveland Fed and Atlanta Fed nowcasts (0.409 vs 0.510) and the model adds nothing beyond the price (t 0.46). Trading its apparent edges lost 4.6 cents per contract after fees. |
+| I - information in prices | Kalshi, five domains | Macro prices resolve most uncertainty a week before close (skill 0.32 to 0.36); corporate KPI markets learn late (0.17 to 0.35). |
+| S - simulations | known truth | Naive Bayes' excess loss climbs to 0.53 as sources correlate; dependence-adjusted Bayes stays within 0.006 of the truth and wins 58 of 96 settings; apparent edges overstate realised ones whenever a model is noisier than the market. |
+
+Full tables, deviations from the pre-registration and limitations: [docs/RESULTS.md](docs/RESULTS.md).
+
+## Quick start
+
+Python 3.10+:
+
+```
+pip install -e ".[dev,api,research]"
+pytest                                  # 77 tests: maths vs SciPy/scikit-learn/statsmodels/pgmpy/quantecon, ledger, API
+node web/test/parity.mjs                # 61 JavaScript-vs-Python parity checks (or open web/test/parity.html)
+```
+
+Open `web/index.html` in a browser for the terminal (no server needed). Other entry points:
+
+```
+pmpe serve                              # HTTP API on 127.0.0.1:8823 (docs at /docs)
+pmpe live forecast --dry-run            # model vs Kalshi for open macro markets closing within 7 days
+pmpe live verify                        # check the ledger's hash chain
+```
+
+Install `pgmpy` and `quantecon` as well to run the two library-comparison tests that otherwise skip.
+
+## Learn the mathematics
+
+Twelve chapters in [docs/tutorial](docs/tutorial/README.md): intuition, step-by-step derivation, the from-scratch code,
+the library check, a synthetic example with a known answer, limitations and numerical stability, and where the terminal
+draws the intermediate calculations. Highlights: why calibrated Gaussian log-likelihood ratios have class means
+$\pm s^2/2$ and what that implies for combining correlated sources (chapter 7); why the Kelly growth rate is a difference
+of KL divergences (chapters 5 and 11); the exact five-term Brier decomposition (chapter 3).
+
+## Repository map
+
+| Path | Contents |
+|---|---|
+| `src/pmpe/core/` | the mathematics (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)) |
+| `src/pmpe/markets/` | contracts, fees, implied probabilities, model vs market, read-only Kalshi client |
+| `src/pmpe/data/` | provenance-tracked downloads, macro loaders, Kalshi collector and domain universe, I/B/E/S panel |
+| `src/pmpe/research/` | the pre-registered studies R, E, M, I and S |
+| `src/pmpe/ledger/`, `src/pmpe/live.py` | forecast ledger; live forecasts and resolution |
+| `src/pmpe/api/`, `src/pmpe/cli.py`, `src/pmpe/export/` | HTTP API, `pmpe` command, terminal bundle and platform metadata |
+| `web/` | `pmpe.js` engine, `terminal.js` interface, data bundle, parity tests |
+| `docs/` | pre-registration, results, tutorial, architecture, data, interfaces, schemas |
+| `results/` | aggregated outputs and manifests of every study |
+| `ledger/` | `forecasts.jsonl` (live, hash-chained) and `ANCHORS.md` |
+| `schemas/` | JSON schemas for ledger records and experiment manifests |
+| `scripts/` | figure, golden-value and export helpers |
+
+## Data
+
+Raw data are not committed. Public sources are rebuilt with `pmpe collect macro` and `pmpe collect kalshi`; the
+I/B/E/S study needs your own WRDS extract in a folder named by `PMPE_IBES_DIR`. The repository holds only aggregated
+results, the recession panel built from public sources, and the live ledger (each forecast with the one quote it was
+compared with). Every download is stored with its URL, time and SHA-256, and every result manifest lists the hashes of
+its inputs. Sources, terms, traps and the rebuild chain: [docs/DATA.md](docs/DATA.md).
+
+## Integration
+
+The project describes itself for other tools without needing to be run: `project.json` (entry points, APIs, outputs,
+schemas, data sources), `rts.yaml` and `results/rts_experiments.json` for the RTS quant terminal, and one
+`results/<study>/qros-run.json` per study for quant-research-os. Interfaces: [docs/API.md](docs/API.md); output formats:
+[docs/SCHEMAS.md](docs/SCHEMAS.md).
+
+## Licence
+
+MIT, see `LICENSE`. The licence covers the code and documents in this repository, not data you collect with it.
+Nothing here is investment advice.

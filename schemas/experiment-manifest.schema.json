@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RasmusCodes/prediction-market-probability-engine/schemas/experiment-manifest.schema.json",
+  "title": "pmpe experiment manifest",
+  "description": "results/<study>/manifest.json, written by every study run (pmpe.research.common.write_manifest).",
+  "type": "object",
+  "required": ["schema", "experiment_id", "study", "created_utc", "model_version", "code", "params", "data_inputs"],
+  "properties": {
+    "schema": {"const": "pmpe.experiment-manifest/1"},
+    "experiment_id": {"type": "string", "pattern": "^[A-Z][A-Za-z-]*-\\d{4}-\\d{2}-\\d{2}-[0-9a-f]{8}$"},
+    "study": {"type": "string", "description": "R, E, E-validation, M, I or S"},
+    "created_utc": {"type": "string"},
+    "model_version": {"type": "string"},
+    "code": {
+      "type": "object",
+      "required": ["source_sha256"],
+      "properties": {
+        "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 over src/pmpe/**/*.py with line endings normalised"},
+        "git_commit": {"type": ["string", "null"]},
+        "git_dirty_src": {"type": "boolean"}
+      }
+    },
+    "params": {"type": "object"},
+    "data_inputs": {"type": "object", "additionalProperties": {"type": "string"}, "description": "input name -> SHA-256 of the raw file used"},
+    "preregistration": {"type": "string"},
+    "licence_note": {"type": "string"}
+  }
+}
