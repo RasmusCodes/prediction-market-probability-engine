@@ -1,0 +1,65 @@
+{
+ "schema": "qros.run-manifest/1",
+ "project": "prediction-market-probability-engine",
+ "experiment": {
+  "name": "study S: synthetic",
+  "family": "synthetic-aggregation",
+  "model_version": "pmpe-1.0.0",
+  "notes": "pre-registered in docs/PREREGISTRATION.md (commit aa789fc); manifest S-2026-12-01-a779ca90",
+  "tags": [
+   "probability",
+   "aggregation",
+   "calibration",
+   "prediction-markets"
+  ]
+ },
+ "code": {
+  "repo": "https://github.com/RasmusCodes/prediction-market-probability-engine",
+  "language": "python",
+  "commit": "a4caee58494b74794f104d958eb5b46329719109",
+  "dirty": false,
+  "source_sha256": "1ca8f40fad2fffcaef2b414b8411f9088166801a320bbc66a528118e5ab08be5",
+  "command": [
+   "python",
+   "-m",
+   "pmpe.research.synthetic"
+  ],
+  "cwd": "."
+ },
+ "params": {
+  "reps": 50,
+  "test_n": 20000,
+  "prior": 0.3,
+  "kind": "synthetic simulation"
+ },
+ "seed": null,
+ "data": [],
+ "results": {
+  "metrics": {
+   "S.regret_naive_bayes_rho0.0": 0.0,
+   "S.regret_dependence_adjusted_bayes_rho0.0": 0.00128,
+   "S.regret_linear_pool_rho0.0": 0.16403,
+   "S.regret_log_pool_rho0.0": 0.14567,
+   "S.regret_stacking_rho0.0": 0.01336,
+   "S.regret_naive_bayes_rho0.3": 0.10225,
+   "S.regret_dependence_adjusted_bayes_rho0.3": 0.00455,
+   "S.regret_linear_pool_rho0.3": 0.06326,
+   "S.regret_log_pool_rho0.3": 0.05193,
+   "S.regret_stacking_rho0.3": 0.01692,
+   "S.regret_naive_bayes_rho0.6": 0.27642,
+   "S.regret_dependence_adjusted_bayes_rho0.6": 0.00484,
+   "S.regret_linear_pool_rho0.6": 0.04668,
+   "S.regret_log_pool_rho0.6": 0.04048,
+   "S.regret_stacking_rho0.6": 0.01694,
+   "S.regret_naive_bayes_rho0.9": 0.52643,
+   "S.regret_dependence_adjusted_bayes_rho0.9": 0.00617,
+   "S.regret_linear_pool_rho0.9": 0.12487,
+   "S.regret_log_pool_rho0.9": 0.12153,
+   "S.regret_stacking_rho0.9": 0.02741
+  },
+  "meta": {
+   "summary": "results/synthetic/summary.json"
+  }
+ },
+ "started_at": "2026-12-01T15:23:12Z"
+}

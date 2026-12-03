@@ -1,0 +1,210 @@
+[
+ {
+  "name": "R-H1 dependence_adjusted_bayes vs naive_bayes (recession next quarter)",
+  "hypothesis": "R-H1",
+  "metrics": {
+   "logloss_diff": -0.20358811750037573,
+   "dm_stat": -1.376527240636452,
+   "p_value": 0.08543588020519721,
+   "p_holm": 0.17087176041039442
+  },
+  "oos": true,
+  "costs": "n/a",
+  "result_kind": "historical_forecast_test",
+  "period": "1990Q1-2024Q4",
+  "verdict": "not supported",
+  "dataset": "public: NBER, SPF, NY Fed, FRED",
+  "logged": "2026-12-03T12:04:29Z"
+ },
+ {
+  "name": "R-H2 dependence_adjusted_bayes vs linear_pool (recession next quarter)",
+  "hypothesis": "R-H2",
+  "metrics": {
+   "logloss_diff": 0.027465072358064502,
+   "dm_stat": 0.3346297936752209,
+   "p_value": 0.6307956133745551,
+   "p_holm": 0.6307956133745551
+  },
+  "oos": true,
+  "costs": "n/a",
+  "result_kind": "historical_forecast_test",
+  "period": "1990Q1-2024Q4",
+  "verdict": "not supported",
+  "dataset": "public: NBER, SPF, NY Fed, FRED",
+  "logged": "2026-12-03T12:04:29Z"
+ },
+ {
+  "name": "E-H1 dependence_adjusted_bayes vs linear_pool (EPS beat)",
+  "hypothesis": "E-H1",
+  "metrics": {
+   "logloss_diff": -0.0231097623405344,
+   "dm_stat": -11.842169460009545,
+   "p_value": 2.0445426588230605e-17,
+   "p_holm": 8.178170635292242e-17
+  },
+  "oos": true,
+  "costs": "n/a",
+  "result_kind": "historical_forecast_test",
+  "period": "2012-01-01-2026-08-20",
+  "verdict": "supported",
+  "dataset": "licensed: I/B/E/S via WRDS",
+  "logged": "2026-12-03T12:04:29Z"
+ },
+ {
+  "name": "E-H2 dependence_adjusted_bayes vs naive_bayes (EPS beat)",
+  "hypothesis": "E-H2",
+  "metrics": {
+   "logloss_diff": -0.001865893025415341,
+   "dm_stat": -3.2820480193090864,
+   "p_value": 0.0008740882620699301,
+   "p_holm": 0.0017481765241398601
+  },
+  "oos": true,
+  "costs": "n/a",
+  "result_kind": "historical_forecast_test",
+  "period": "2012-01-01-2026-08-20",
+  "verdict": "supported",
+  "dataset": "licensed: I/B/E/S via WRDS",
+  "logged": "2026-12-03T12:04:29Z"
+ },
+ {
+  "name": "E-H3 p_firm_eb vs p_firm_raw (EPS beat)",
+  "hypothesis": "E-H3",
+  "metrics": {
+   "logloss_diff": -0.001187871226204184,
+   "dm_stat": -1.7303655805579714,
+   "p_value": 0.04444148849297092,
+   "p_holm": 0.04444148849297092
+  },
+  "oos": true,
+  "costs": "n/a",
+  "result_kind": "historical_forecast_test",
+  "period": "2012-01-01-2026-08-20",
+  "verdict": "supported",
+  "dataset": "licensed: I/B/E/S via WRDS",
+  "logged": "2026-12-03T12:04:29Z"
+ },
+ {
+  "name": "E-H4 prior_rolling vs prior_expanding (EPS beat)",
+  "hypothesis": "E-H4",
+  "metrics": {
+   "logloss_diff": -0.027095732688776478,
+   "dm_stat": -5.101908252192924,
+   "p_value": 1.940052601113345e-06,
+   "p_holm": 5.820157803340035e-06
+  },
+  "oos": true,
+  "costs": "n/a",
+  "result_kind": "historical_forecast_test",
+  "period": "2012-01-01-2026-08-20",
+  "verdict": "supported",
+  "dataset": "licensed: I/B/E/S via WRDS",
+  "logged": "2026-12-03T12:04:29Z"
+ },
+ {
+  "name": "M-H1 model adds information beyond the market (encompassing)",
+  "hypothesis": "M-H1",
+  "metrics": {
+   "t_model": 0.45964379977701064,
+   "p_one_sided": 0.3231795896626748,
+   "p_holm": 0.6463591793253496
+  },
+  "oos": true,
+  "costs": "n/a",
+  "result_kind": "historical_forecast_test",
+  "period": "2024-07-01 onward",
+  "verdict": "not supported",
+  "dataset": "Kalshi public API",
+  "logged": "2026-12-03T12:04:29Z"
+ },
+ {
+  "name": "M-H2 market log loss differs from model log loss (two-sided)",
+  "hypothesis": "M-H2",
+  "metrics": {
+   "mean_diff_market_minus_model": -0.09214783188158887,
+   "dm_stat": -4.721436455170688,
+   "p_two_sided": 4.874681503190849e-06,
+   "p_holm": 1.4624044509572546e-05
+  },
+  "oos": true,
+  "costs": "n/a",
+  "result_kind": "historical_forecast_test",
+  "period": "2024-07-01 onward",
+  "verdict": "supported",
+  "dataset": "Kalshi public API",
+  "logged": "2026-12-03T12:04:29Z"
+ },
+ {
+  "name": "M-H3 2c rule earns positive mean P&L per contract after fees",
+  "hypothesis": "M-H3",
+  "metrics": {
+   "p_one_sided": 0.9708784611529473,
+   "mean": -0.046498427672955985,
+   "se": 0.02438458399418755,
+   "t": -1.9068780375355028,
+   "mean_apparent_ev": 0.16140592499913198,
+   "edge_realisation": -0.2880837718516594,
+   "p_holm": 0.9708784611529473
+  },
+  "oos": true,
+  "costs": "Kalshi taker fees, quoted spread",
+  "result_kind": "historical_backtest",
+  "period": "2024-07-01 onward",
+  "verdict": "not supported",
+  "dataset": "Kalshi public API",
+  "logged": "2026-12-03T12:04:29Z"
+ },
+ {
+  "name": "I information in Kalshi prices by domain and horizon",
+  "hypothesis": null,
+  "metrics": {
+   "skill_earnings_1d": 0.256,
+   "skill_earnings_1h": 0.347,
+   "skill_earnings_7d": 0.167,
+   "skill_macro_1d": 0.348,
+   "skill_macro_1h": 0.358,
+   "skill_macro_7d": 0.318,
+   "skill_regulatory_1d": 0.545,
+   "skill_regulatory_1h": 0.652,
+   "skill_regulatory_7d": 0.48
+  },
+  "oos": true,
+  "costs": "n/a",
+  "result_kind": "descriptive",
+  "verdict": "descriptive",
+  "dataset": "Kalshi public API",
+  "logged": "2026-12-03T12:04:29Z"
+ },
+ {
+  "name": "S1-S3 synthetic aggregation, shrinkage and edge-realisation studies",
+  "hypothesis": null,
+  "metrics": {
+   "regret_naive_bayes_rho0.0": 0.0,
+   "regret_dependence_adjusted_bayes_rho0.0": 0.00128,
+   "regret_linear_pool_rho0.0": 0.16403,
+   "regret_log_pool_rho0.0": 0.14567,
+   "regret_stacking_rho0.0": 0.01336,
+   "regret_naive_bayes_rho0.3": 0.10225,
+   "regret_dependence_adjusted_bayes_rho0.3": 0.00455,
+   "regret_linear_pool_rho0.3": 0.06326,
+   "regret_log_pool_rho0.3": 0.05193,
+   "regret_stacking_rho0.3": 0.01692,
+   "regret_naive_bayes_rho0.6": 0.27642,
+   "regret_dependence_adjusted_bayes_rho0.6": 0.00484,
+   "regret_linear_pool_rho0.6": 0.04668,
+   "regret_log_pool_rho0.6": 0.04048,
+   "regret_stacking_rho0.6": 0.01694,
+   "regret_naive_bayes_rho0.9": 0.52643,
+   "regret_dependence_adjusted_bayes_rho0.9": 0.00617,
+   "regret_linear_pool_rho0.9": 0.12487,
+   "regret_log_pool_rho0.9": 0.12153,
+   "regret_stacking_rho0.9": 0.02741
+  },
+  "oos": true,
+  "costs": "Kalshi taker fees (S3)",
+  "result_kind": "synthetic",
+  "verdict": "dependence adjustment matters once sources correlate",
+  "dataset": "simulated",
+  "logged": "2026-12-03T12:04:29Z"
+ }
+]

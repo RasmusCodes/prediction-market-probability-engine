@@ -1,0 +1,93 @@
+{
+ "schema": "qros.run-manifest/1",
+ "project": "prediction-market-probability-engine",
+ "experiment": {
+  "name": "study E: earnings",
+  "family": "earnings-aggregation",
+  "model_version": "pmpe-1.0.0",
+  "notes": "pre-registered in docs/PREREGISTRATION.md (commit aa789fc); manifest E-2026-11-29-0bc11906",
+  "tags": [
+   "probability",
+   "aggregation",
+   "calibration",
+   "prediction-markets"
+  ]
+ },
+ "code": {
+  "repo": "https://github.com/RasmusCodes/prediction-market-probability-engine",
+  "language": "python",
+  "commit": "5dd5c8f9f52e9d61da3d3de49e0fa3eed0216967",
+  "dirty": false,
+  "source_sha256": "078708c18d9a4a7a88c3145187745684a786b27206cdeb86c8e75683c2c84064",
+  "command": [
+   "python",
+   "-m",
+   "pmpe.research.earnings"
+  ],
+  "cwd": "."
+ },
+ "params": {
+  "train_start": "1993-01-01",
+  "oof_start_year": 1998,
+  "test_start": "2012-01-01",
+  "history": 12,
+  "sources": [
+   "firm_eb",
+   "revisions",
+   "dispersion",
+   "season"
+  ],
+  "aggregators": [
+   "base_rate",
+   "best_single",
+   "linear_pool",
+   "median",
+   "log_pool",
+   "extremized",
+   "naive_bayes",
+   "dependence_adjusted_bayes",
+   "stacking",
+   "bma",
+   "optimal_linear"
+  ]
+ },
+ "seed": null,
+ "data": [
+  {
+   "role": "input",
+   "dataset": "ibes_statsumu.parquet",
+   "sha256": "b0e86f75c401125df070b78daf9dd5bc8aa436402674c2cc6658f03bfbeed65f",
+   "licensed": true
+  },
+  {
+   "role": "input",
+   "dataset": "ibes_actu.parquet",
+   "sha256": "2c4d40ef2494e451925a9c0a4ecbab5d34385dc88b55b2fe4f1b73d966a2b2d9",
+   "licensed": true
+  }
+ ],
+ "results": {
+  "metrics": {
+   "E-H1.logloss_diff": -0.0231097623405344,
+   "E-H1.dm_stat": -11.842169460009545,
+   "E-H1.p_value": 2.0445426588230605e-17,
+   "E-H1.p_holm": 8.178170635292242e-17,
+   "E-H2.logloss_diff": -0.001865893025415341,
+   "E-H2.dm_stat": -3.2820480193090864,
+   "E-H2.p_value": 0.0008740882620699301,
+   "E-H2.p_holm": 0.0017481765241398601,
+   "E-H3.logloss_diff": -0.001187871226204184,
+   "E-H3.dm_stat": -1.7303655805579714,
+   "E-H3.p_value": 0.04444148849297092,
+   "E-H3.p_holm": 0.04444148849297092,
+   "E-H4.logloss_diff": -0.027095732688776478,
+   "E-H4.dm_stat": -5.101908252192924,
+   "E-H4.p_value": 1.940052601113345e-06,
+   "E-H4.p_holm": 5.820157803340035e-06
+  },
+  "meta": {
+   "summary": "results/earnings/summary.json"
+  }
+ },
+ "started_at": "2026-11-29T16:04:00Z"
+}

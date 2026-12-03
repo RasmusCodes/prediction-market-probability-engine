@@ -1,0 +1,65 @@
+{
+ "schema": "qros.run-manifest/1",
+ "project": "prediction-market-probability-engine",
+ "experiment": {
+  "name": "study I: market info",
+  "family": "kalshi-information",
+  "model_version": "pmpe-1.0.0",
+  "notes": "pre-registered in docs/PREREGISTRATION.md (commit aa789fc); manifest I-2026-12-01-3bc1adcb",
+  "tags": [
+   "probability",
+   "aggregation",
+   "calibration",
+   "prediction-markets"
+  ]
+ },
+ "code": {
+  "repo": "https://github.com/RasmusCodes/prediction-market-probability-engine",
+  "language": "python",
+  "commit": "b6c0c611ddb932d9e39ae2ae018082d8907c390d",
+  "dirty": true,
+  "source_sha256": "6abdd965824ae41d76fb7037fbe4ae5e7d3f527d7042446d7aac2bb9f81bb6cb",
+  "command": [
+   "python",
+   "-m",
+   "pmpe.research.market_info"
+  ],
+  "cwd": "."
+ },
+ "params": {
+  "horizons": [
+   "30d",
+   "7d",
+   "1d",
+   "1h"
+  ],
+  "domains": [
+   "macro",
+   "recession",
+   "earnings",
+   "mna",
+   "regulatory",
+   "product",
+   "political"
+  ]
+ },
+ "seed": null,
+ "data": [],
+ "results": {
+  "metrics": {
+   "I.skill_earnings_1d": 0.256,
+   "I.skill_earnings_1h": 0.347,
+   "I.skill_earnings_7d": 0.167,
+   "I.skill_macro_1d": 0.348,
+   "I.skill_macro_1h": 0.358,
+   "I.skill_macro_7d": 0.318,
+   "I.skill_regulatory_1d": 0.545,
+   "I.skill_regulatory_1h": 0.652,
+   "I.skill_regulatory_7d": 0.48
+  },
+  "meta": {
+   "summary": "results/market_info/summary.json"
+  }
+ },
+ "started_at": "2026-12-01T06:12:48Z"
+}

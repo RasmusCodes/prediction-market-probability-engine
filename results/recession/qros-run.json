@@ -1,0 +1,112 @@
+{
+ "schema": "qros.run-manifest/1",
+ "project": "prediction-market-probability-engine",
+ "experiment": {
+  "name": "study R: recession",
+  "family": "recession-aggregation",
+  "model_version": "pmpe-1.0.0",
+  "notes": "pre-registered in docs/PREREGISTRATION.md (commit aa789fc); manifest R-2026-11-28-63043538",
+  "tags": [
+   "probability",
+   "aggregation",
+   "calibration",
+   "prediction-markets"
+  ]
+ },
+ "code": {
+  "repo": "https://github.com/RasmusCodes/prediction-market-probability-engine",
+  "language": "python",
+  "commit": "df82724a77eead215fa76863fca868e7bf1793d0",
+  "dirty": false,
+  "source_sha256": "af8103bb441263a5e41b3acf94e654a32502f6938d16ef2079896637cc9af8bb",
+  "command": [
+   "python",
+   "-m",
+   "pmpe.research.recession"
+  ],
+  "cwd": "."
+ },
+ "params": {
+  "oos": [
+   "1990Q1",
+   "2024Q4"
+  ],
+  "label_lag_quarters": 7,
+  "min_source_rows": 24,
+  "min_source_events": 4,
+  "sources": [
+   "anxious",
+   "spread",
+   "sahm",
+   "claims"
+  ],
+  "aggregators": [
+   "base_rate",
+   "best_single",
+   "linear_pool",
+   "median",
+   "log_pool",
+   "extremized",
+   "naive_bayes",
+   "dependence_adjusted_bayes",
+   "stacking",
+   "bma",
+   "optimal_linear"
+  ]
+ },
+ "seed": null,
+ "data": [
+  {
+   "role": "input",
+   "dataset": "nber_cycles",
+   "sha256": "675edfab232057b6d05dc460afee504013d40d12dd206ea70bb73a79e6481551",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "spf_anxious",
+   "sha256": "ee63bb1cd74d7ba73602efe03cde74dc1865994b4137b0260663b8c823110d4a",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "spf_release_dates",
+   "sha256": "b5dd7c4c4b9114e455c3cce4aa55f6d90283e10b6fd34d781e46f2533812f390",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "nyfed_yield_curve",
+   "sha256": "2fe39a1698a8c58e49180fafaf4bd3fb4afaf8a1ac587408a7760d7a9ba6035f",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "sahm_realtime",
+   "sha256": "eaee71d67f8a363c989cb3c256683aa256b06120d067e89fc83e9d9971f8d287",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "claims_icnsa",
+   "sha256": "bff2a2410b2d1a764fd4cd91f1fb41e5ad71574ab3c3c0b13c06738b1c417b64",
+   "licensed": false
+  }
+ ],
+ "results": {
+  "metrics": {
+   "R-H1.logloss_diff": -0.20358811750037573,
+   "R-H1.dm_stat": -1.376527240636452,
+   "R-H1.p_value": 0.08543588020519721,
+   "R-H1.p_holm": 0.17087176041039442,
+   "R-H2.logloss_diff": 0.027465072358064502,
+   "R-H2.dm_stat": 0.3346297936752209,
+   "R-H2.p_value": 0.6307956133745551,
+   "R-H2.p_holm": 0.6307956133745551
+  },
+  "meta": {
+   "summary": "results/recession/summary.json"
+  }
+ },
+ "started_at": "2026-11-28T15:12:10Z"
+}

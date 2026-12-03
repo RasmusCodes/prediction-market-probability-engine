@@ -1,0 +1,109 @@
+{
+ "schema": "qros.run-manifest/1",
+ "project": "prediction-market-probability-engine",
+ "experiment": {
+  "name": "study M: macro markets",
+  "family": "kalshi-macro",
+  "model_version": "pmpe-1.0.0",
+  "notes": "pre-registered in docs/PREREGISTRATION.md (commit aa789fc); manifest M-2026-12-01-e0228738",
+  "tags": [
+   "probability",
+   "aggregation",
+   "calibration",
+   "prediction-markets"
+  ]
+ },
+ "code": {
+  "repo": "https://github.com/RasmusCodes/prediction-market-probability-engine",
+  "language": "python",
+  "commit": "b6c0c611ddb932d9e39ae2ae018082d8907c390d",
+  "dirty": false,
+  "source_sha256": "48f585d845eb2060b665ac437651f1469c164f0fabd39098071245767dfe0d82",
+  "command": [
+   "python",
+   "-m",
+   "pmpe.research.macro_markets"
+  ],
+  "cwd": "."
+ },
+ "params": {
+  "series": [
+   "KXCPI",
+   "KXCPICORE",
+   "KXCPIYOY",
+   "KXCPICOREYOY",
+   "KXGDP",
+   "KXPAYROLLS",
+   "KXU3"
+  ],
+  "hours_before_close": 24,
+  "split": "2024-07-01",
+  "thresholds": [
+   0.0,
+   0.02,
+   0.05
+  ],
+  "max_quote_age_h": 72
+ },
+ "seed": null,
+ "data": [
+  {
+   "role": "input",
+   "dataset": "cleveland_nowcast_month",
+   "sha256": "25e9f522892a2dd47d2371a2d494843b9d70d1bec969644eb895800ed2555d20",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "cleveland_nowcast_year",
+   "sha256": "085ad9ac93d9947d44d83e1029fffd2b0d72f897465e7a29bc9a6c9e8137563e",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "gdpnow",
+   "sha256": "ce196a4d6826c0eb9fa5f22c86e9bc05f940afa4eb7e070b5cafd41df047112b",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "bls_CES0000000001_LNS14000000_2006_2015.json",
+   "sha256": "08d18418f037a815ebf1740d5e358516549ccd514e5e1d39d5f5f69e4a5e25b4",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "bls_CES0000000001_LNS14000000_2016_2025.json",
+   "sha256": "3ef97397bd0b6ed58309206e542286f07fb8f4bcab6252fe35a41f036d166dc6",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "bls_CES0000000001_LNS14000000_2026_2026.json",
+   "sha256": "7769615d8ad697e3f6e44c663fbdd11a95a61a34fc48b2de2e2db99927b478f2",
+   "licensed": false
+  }
+ ],
+ "results": {
+  "metrics": {
+   "M-H1.t_model": 0.45964379977701064,
+   "M-H1.p_one_sided": 0.3231795896626748,
+   "M-H1.p_holm": 0.6463591793253496,
+   "M-H2.mean_diff_market_minus_model": -0.09214783188158887,
+   "M-H2.dm_stat": -4.721436455170688,
+   "M-H2.p_two_sided": 4.874681503190849e-06,
+   "M-H2.p_holm": 1.4624044509572546e-05,
+   "M-H3.p_one_sided": 0.9708784611529473,
+   "M-H3.mean": -0.046498427672955985,
+   "M-H3.se": 0.02438458399418755,
+   "M-H3.t": -1.9068780375355028,
+   "M-H3.mean_apparent_ev": 0.16140592499913198,
+   "M-H3.edge_realisation": -0.2880837718516594,
+   "M-H3.p_holm": 0.9708784611529473
+  },
+  "meta": {
+   "summary": "results/macro_markets/summary.json"
+  }
+ },
+ "started_at": "2026-12-01T06:00:03Z"
+}

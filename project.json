@@ -1,0 +1,175 @@
+{
+ "schema": "pmpe.project/1",
+ "id": "prediction-market-probability-engine",
+ "name": "Prediction-market probability engine",
+ "version": "1.0.0",
+ "model_version": "pmpe-1.0.0",
+ "updated_utc": "2026-12-03T12:04:29Z",
+ "license": "MIT",
+ "repository": "https://github.com/RasmusCodes/prediction-market-probability-engine",
+ "homepage": "https://rasmuscodes.github.io/projects/probability-engine/",
+ "language": [
+  "Python",
+  "JavaScript"
+ ],
+ "description": "Estimates event probabilities from multiple sources (Bayes, dependence-adjusted aggregation), compares them with prediction-market prices after spreads and fees, sizes positions under explicit risk limits, and tracks calibration in a tamper-evident forecast ledger.",
+ "trading": "none: market access is read-only and no order endpoints exist",
+ "entry_points": {
+  "cli": [
+   "pmpe collect kalshi|macro",
+   "pmpe study recession|earnings|macro|info|synthetic [--validate]",
+   "pmpe live forecast|resolve|verify|anchor|summary",
+   "pmpe export web|platform",
+   "pmpe serve"
+  ],
+  "python": [
+   "pmpe.core.*",
+   "pmpe.markets.*",
+   "pmpe.ledger.Ledger",
+   "pmpe.research.*"
+  ],
+  "http": {
+   "default_port": 8823,
+   "docs": "docs/API.md",
+   "endpoints": [
+    "GET /health",
+    "GET /studies",
+    "GET /studies/{study}",
+    "GET /ledger",
+    "GET /ledger/verify",
+    "POST /aggregate",
+    "POST /evidence",
+    "POST /bayes/beta",
+    "GET /threshold",
+    "POST /compare"
+   ]
+  },
+  "browser": "web/index.html (pmpe.js engine + terminal.js)"
+ },
+ "outputs": [
+  {
+   "path": "results/<study>/summary.json",
+   "schema": "free-form study summary; keys documented in docs/SCHEMAS.md"
+  },
+  {
+   "path": "results/<study>/manifest.json",
+   "schema": "schemas/experiment-manifest.schema.json"
+  },
+  {
+   "path": "results/<study>/scores.csv",
+   "schema": "docs/SCHEMAS.md#scores"
+  },
+  {
+   "path": "results/<study>/qros-run.json",
+   "schema": "qros.run-manifest/1"
+  },
+  {
+   "path": "results/rts_experiments.json",
+   "schema": "RTS quant terminal experiment log"
+  },
+  {
+   "path": "ledger/forecasts.jsonl",
+   "schema": "schemas/ledger-record.schema.json"
+  },
+  {
+   "path": "web/data/terminal_data.json",
+   "schema": "docs/SCHEMAS.md#terminal-data"
+  }
+ ],
+ "studies": [
+  {
+   "id": "R",
+   "kind": "historical one-time test",
+   "folder": "results/recession"
+  },
+  {
+   "id": "E",
+   "kind": "historical one-time test",
+   "folder": "results/earnings"
+  },
+  {
+   "id": "M",
+   "kind": "historical one-time test",
+   "folder": "results/macro_markets"
+  },
+  {
+   "id": "I",
+   "kind": "descriptive",
+   "folder": "results/market_info"
+  },
+  {
+   "id": "S",
+   "kind": "synthetic",
+   "folder": "results/synthetic"
+  },
+  {
+   "id": "ledger",
+   "kind": "live",
+   "path": "ledger/forecasts.jsonl"
+  }
+ ],
+ "qros_manifests": [
+  "results/recession/qros-run.json",
+  "results/earnings/qros-run.json",
+  "results/macro_markets/qros-run.json",
+  "results/market_info/qros-run.json",
+  "results/synthetic/qros-run.json"
+ ],
+ "data_sources": [
+  {
+   "name": "Kalshi public market data",
+   "url": "https://api.elections.kalshi.com/trade-api/v2",
+   "redistributed": "aggregates only, plus the single quotes stored with ledger forecasts"
+  },
+  {
+   "name": "I/B/E/S (WRDS)",
+   "redistributed": "aggregates only (licensed)"
+  },
+  {
+   "name": "NBER business cycle dates",
+   "url": "https://data.nber.org/data/cycles/business_cycle_dates.json",
+   "redistributed": "derived quarterly panel"
+  },
+  {
+   "name": "Philadelphia Fed SPF anxious index",
+   "redistributed": "derived quarterly panel"
+  },
+  {
+   "name": "NY Fed yield-curve file",
+   "redistributed": "derived quarterly panel"
+  },
+  {
+   "name": "FRED (SAHMREALTIME, ICNSA)",
+   "redistributed": "derived quarterly panel"
+  },
+  {
+   "name": "Cleveland Fed inflation nowcasts",
+   "redistributed": "no"
+  },
+  {
+   "name": "Atlanta Fed GDPNow",
+   "redistributed": "no"
+  },
+  {
+   "name": "BLS public API",
+   "redistributed": "no"
+  }
+ ],
+ "preregistration": {
+  "file": "docs/PREREGISTRATION.md",
+  "commit": "aa789fc",
+  "pushed_utc": "2026-11-28T04:22:52Z"
+ },
+ "tags": [
+  "bayesian",
+  "forecast-aggregation",
+  "calibration",
+  "prediction-markets",
+  "kalshi",
+  "kelly",
+  "proper-scoring-rules",
+  "bayesian-networks",
+  "markov-chains",
+  "monte-carlo"
+ ]
+}
