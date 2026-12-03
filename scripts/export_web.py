@@ -66,9 +66,11 @@ def main():
                   "summary": js(RES / "macro_markets" / "summary.json"), "manifest": js(RES / "macro_markets" / "manifest.json")},
         "info": {"table": csv(RES / "market_info" / "info_flow.csv"),
                  "balanced": csv(RES / "market_info" / "info_flow_balanced.csv"),
-                 "summary": js(RES / "market_info" / "summary.json")},
+                 "summary": js(RES / "market_info" / "summary.json"),
+                 "manifest": js(RES / "market_info" / "manifest.json")},
         "synthetic": {"s1": csv(RES / "synthetic" / "s1_regret_by_cell.csv"), "s2": csv(RES / "synthetic" / "s2_regret.csv"),
-                      "s3": csv(RES / "synthetic" / "s3_edge_realisation.csv"), "summary": js(RES / "synthetic" / "summary.json")},
+                      "s3": csv(RES / "synthetic" / "s3_edge_realisation.csv"), "summary": js(RES / "synthetic" / "summary.json"),
+                      "manifest": js(RES / "synthetic" / "manifest.json")},
         "ledger": {"records": led.records(), "verify": led.verify(), "summary": led.summary()},
         "bayesnet": deal_network(),
     }
