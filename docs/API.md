@@ -30,6 +30,7 @@ Ledger("ledger/forecasts.jsonl").verify()
 | `pmpe study recession\|earnings\|macro\|info\|synthetic [--validate]` | run a study, write `results/<study>/` |
 | `pmpe live forecast [--series ...] [--max-days 7] [--dry-run]` | record forecasts for open Kalshi macro markets |
 | `pmpe live resolve \| verify \| anchor \| summary` | settle, check the chain, anchor the head hash, score |
+| `pmpe live daily [--push] [--log FILE]` | the scheduled job: resolve, record forecasts for markets 12-36 hours from close, verify, anchor, and (with `--push`) commit and push only the two ledger files |
 | `pmpe export web \| platform` | terminal data bundle; project metadata for the research platform |
 | `pmpe serve [--port 8823]` | start the HTTP API (install the `api` extra) |
 

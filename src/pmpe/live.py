@@ -13,6 +13,8 @@ Usage:
     python -m pmpe.live resolve                                     add settlements for closed markets
     python -m pmpe.live verify                                      check the hash chain
     python -m pmpe.live anchor                                      append the head hash to ledger/ANCHORS.md
+    python -m pmpe.live daily [--push] [--log FILE]                 the scheduled job: resolve, forecast the next
+                                                                    ~36 hours, verify, anchor, commit + push ledger
 """
 from __future__ import annotations
 
@@ -102,7 +104,7 @@ def model_distribution(series: str, event_ticker: str, close: pd.Timestamp, inp:
     return None
 
 
-def forecast(series_list: list[str], dry_run: bool = False, max_days: float = 7.0) -> list[dict]:
+def forecast(series_list: list[str], dry_run: bool = False, max_days: float = 7.0, min_hours: float = 0.0) -> list[dict]:
     """Record forecasts for open markets closing within ``max_days``.
 
     The error scales were estimated 24 hours before release (study M), so forecasts made long before a release
@@ -128,7 +130,8 @@ def forecast(series_list: list[str], dry_run: bool = False, max_days: float = 7.
             K *= spec["scale"]
             thr = M.payout_threshold(K, spec["decimals"])
             close = pd.Timestamp(mk["close_time"])
-            if (close - pd.Timestamp.now(tz="UTC")).total_seconds() > max_days * 86400:
+            ahead = (close - pd.Timestamp.now(tz="UTC")).total_seconds()
+            if ahead > max_days * 86400 or ahead < min_hours * 3600:
                 continue
             dist = model_distribution(s, mk["event_ticker"], close, inp)
             if dist is None or not np.isfinite(dist["sd"]):
@@ -193,13 +196,72 @@ def resolve() -> list[dict]:
     return added
 
 
+def _git(*args) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=True, timeout=120)
+
+
+def daily(push: bool = False, max_days: float = 1.5, log=print) -> dict:
+    """The scheduled job: settle what closed, forecast what closes in the next ~36 hours, verify, anchor, publish.
+
+    Run once a day after 10:00 ET (Kalshi's macro markets expire at the first 10:00 ET after the release), so the
+    day's settlements are in and the next morning's releases are about 24 hours away - the decision time study M
+    calibrated the model for. With ``push``, commits ONLY ledger/forecasts.jsonl and ledger/ANCHORS.md (noreply
+    identity) and pushes them, so each day's state is dated by the public repository.
+    """
+    out = {"started_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    res = resolve()
+    out["resolutions"] = len(res)
+    # only markets 12-36 hours from close: near the 24-hour decision time the model was calibrated for, even when a
+    # sleeping laptop starts the job late
+    recs = forecast(LIVE_SERIES, max_days=max_days, min_hours=12.0)
+    out["forecasts"] = len(recs)
+    v = Ledger(LEDGER).verify()
+    out["verify_ok"], out["records"] = v["ok"], v["records"]
+    if not v["ok"]:
+        out["error"] = f"hash chain does not verify: {v['problems'][:2]}"
+        log(json.dumps(out))
+        return out
+    if res or recs:
+        out["anchor"] = Ledger(LEDGER).anchor(ANCHORS)
+        out["summary"] = Ledger(LEDGER).summary()
+        if push:
+            files = ["ledger/forecasts.jsonl", "ledger/ANCHORS.md"]
+            _git("add", "--", *files)
+            msg = (f"Ledger {dt.date.today().isoformat()}: {len(recs)} forecasts, {len(res)} resolutions\n\n"
+                   f"Head {out['anchor']['hash'][:16]} at seq {out['anchor']['seq']}; recorded by `pmpe live daily`.")
+            c = _git("-c", "user.name=RasmusCodes", "-c", "user.email=95073323+RasmusCodes@users.noreply.github.com",
+                     "commit", "-m", msg, "--", *files)
+            out["commit"] = (c.stdout or c.stderr).strip().splitlines()[:1]
+            p = _git("push", "origin", "HEAD:main")
+            out["push_ok"] = p.returncode == 0
+            if p.returncode:
+                out["push_error"] = p.stderr.strip()[-300:]
+    log(json.dumps(out, default=str))
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["forecast", "resolve", "verify", "anchor", "summary"])
+    ap.add_argument("cmd", choices=["forecast", "resolve", "verify", "anchor", "summary", "daily"])
     ap.add_argument("--series", default=",".join(LIVE_SERIES))
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--max-days", type=float, default=7.0)
+    ap.add_argument("--push", action="store_true", help="daily: commit and push the ledger files")
+    ap.add_argument("--log", default=None, help="daily: append a JSON line per run to this file")
     a = ap.parse_args(argv)
+    if a.cmd == "daily":
+        def log(line):
+            print(line)
+            if a.log:
+                with open(a.log, "a", encoding="utf-8") as f:
+                    f.write(line + "\n")
+        try:
+            daily(push=a.push, max_days=a.max_days if a.max_days != 7.0 else 1.5, log=log)
+        except Exception as e:  # the scheduled run must leave a trace even when it fails
+            log(json.dumps({"error": f"{type(e).__name__}: {e}",
+                            "utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}))
+            raise
+        return
     if a.cmd == "forecast":
         recs = forecast(a.series.split(","), dry_run=a.dry_run, max_days=a.max_days)
         for r in recs:
