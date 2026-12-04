@@ -279,7 +279,41 @@ def fig_info_flow():
     save(fig, "info_flow.svg")
 
 
+def fig_cover():
+    """Two-panel cover for the project page (PNG, 1200 x 630): S1 regret and study M reliability."""
+    s1 = pd.read_csv(RES / "synthetic" / "s1_regret_by_cell.csv")
+    g = s1.groupby("rho")[["naive_bayes", "dependence_adjusted_bayes", "log_pool"]].mean()
+    rel = pd.read_csv(RES / "macro_markets" / "reliability.csv")
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 6.3), dpi=100, gridspec_kw={"width_ratios": [1.25, 1]})
+    names = {"naive_bayes": "naive Bayes", "dependence_adjusted_bayes": "dependence-adjusted Bayes",
+             "log_pool": "average of log-odds"}
+    for c, col in zip(S, g.columns):
+        a1.plot(g.index, g[col], "o-", color=c, lw=2.2, ms=7, markeredgecolor=SURFACE, markeredgewidth=1.5)
+    a1.set_xlim(-0.03, 1.45)
+    a1.set_xticks([0, 0.3, 0.6, 0.9])
+    spread_labels(a1, [(g.index[-1], g[col].iloc[-1], names[col], c) for c, col in zip(S, g.columns)], min_gap_pt=14)
+    a1.set_xlabel("correlation between sources")
+    a1.set_ylabel("excess log loss vs the true probability")
+    a1.set_title("Combining correlated sources (simulation)")
+    a2.plot([0, 1], [0, 1], color=AXIS, lw=1, ls="--")
+    labels = {"p_market": "Kalshi price", "p_model": "nowcast model"}
+    for c, (f, d) in zip(S, rel.groupby("forecast", sort=False)):
+        a2.plot(d["mean_p"], d["freq"], "o-", color=c, lw=2.2, ms=7, markeredgecolor=SURFACE, markeredgewidth=1.5,
+                label=labels.get(f, f))
+    a2.set_xlim(0, 1)
+    a2.set_ylim(0, 1)
+    a2.legend(loc="upper left")
+    a2.set_xlabel("forecast probability")
+    a2.set_ylabel("observed frequency")
+    a2.set_title("948 Kalshi macro markets: price vs model")
+    fig.tight_layout()
+    out = REPO / "docs" / "cover.png"
+    fig.savefig(out, dpi=100, facecolor=SURFACE)
+    plt.close(fig)
+    print("wrote", out)
+
+
 if __name__ == "__main__":
     for f in [fig_properness, fig_beta_update, fig_s1_regret, fig_murphy_recession, fig_kelly, fig_markov, fig_mc,
-              fig_reliability_macro, fig_s3, fig_info_flow]:
+              fig_reliability_macro, fig_s3, fig_info_flow, fig_cover]:
         f()
