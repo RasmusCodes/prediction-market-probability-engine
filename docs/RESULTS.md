@@ -115,9 +115,21 @@ three horizons for the balanced panel (see `info_flow.csv` for the unbalanced nu
 
 ## Live ledger
 
-33 forecasts recorded 2026-12-01 for the November payrolls and unemployment-rate markets (settling 2026-12-04), each
-next to the Kalshi quote seen at the same moment; chain verified, head anchored in `ledger/ANCHORS.md`. Unscored until
-they resolve (`pmpe live resolve`).
+33 forecasts recorded 2026-12-01 for the November 2026 payrolls and unemployment-rate markets, each next to the Kalshi
+quote seen at the same moment. All 33 resolved on 2026-12-04 from Kalshi's settlement values (payrolls first print
+-6,000, unemployment rate 4.0%). Chain verified; both heads anchored in `ledger/ANCHORS.md` (seq 32 and seq 65).
+
+| Set | Forecasts | Model Brier | Market Brier |
+|---|---|---|---|
+| All resolved | 33 | 0.2299 (log loss 0.6116) | - |
+| With a two-sided quote | 25 | 0.3034 | 0.2907 |
+| of which payrolls | 19 | 0.3683 | 0.3507 |
+| of which unemployment rate | 6 | 0.0979 | 0.1009 |
+
+The market scored better on the quoted set, as it did in study M. All 33 forecasts settled on one release day, and
+markets settled by the same report share one surprise, so this is one observation of model against market, not a
+test; study M (948 markets, 171 releases) is the test. `pmpe live daily` keeps adding forecasts and resolutions, and
+the terminal reads the current ledger from this repository (`pmpe live summary` prints these numbers).
 
 ## Limitations
 
@@ -128,4 +140,9 @@ they resolve (`pmpe live resolve`).
   pre-announcement consensus.
 * The domain templates for M&A, regulatory decisions, product launches and politics are supported by the engine and the
   descriptive study, but have no outcome-level forecasting study of their own.
+* Market prices come from Kalshi only. The fee model also handles proportional-fee venues, but no other venue's prices
+  are collected or compared.
+* Evidence enters as source probabilities (surveys, nowcasts, base rates, market prices) or as items a user types in;
+  there is no news-ingestion pipeline.
+* The live ledger has one release day of resolved forecasts so far.
 * Nothing here is investment advice; no strategy in this repository showed an edge after costs out of sample.

@@ -2,7 +2,9 @@
  * Study results come from data/terminal_data.js (window.PMPE_DATA, exported by the Python package). Every
  * interactive number is computed in the browser by pmpe.js (window.PMPE), the port of the Python core that
  * web/test checks value by value. Plotly draws the charts and KaTeX sets the formulas when they load; without
- * them every number is still on the page as text and tables. Nothing is fetched, so the page works from file://.
+ * them every number is still on the page as text and tables. The one network request is the live forecast ledger
+ * from the public repository, re-hashed here before use; without it the bundled snapshot is shown, so the page still
+ * works from file://.
  */
 (function () {
   'use strict';
@@ -19,6 +21,46 @@
     root.innerHTML = '<p class="pe-error">The terminal could not start: ' + (P ? 'the results bundle (data/terminal_data.js)' : 'pmpe.js') + ' did not load.</p>';
     return;
   }
+
+  // ------------------------------------------------------------------ live ledger
+  // The bundle holds a snapshot of the ledger, while a scheduled job keeps appending forecast and resolution records to
+  // ledger/forecasts.jsonl in the public repository. Fetch that file, recompute every record's SHA-256 from its raw
+  // line, check the anchored heads, and require the bundled snapshot to be an unchanged prefix. Use the live copy only
+  // if all of that holds; otherwise (offline, GitHub unreachable, any check failing) start with the snapshot and say why.
+  const RAW = 'https://raw.githubusercontent.com/RasmusCodes/prediction-market-probability-engine/main/ledger/';
+  const hex = (buf) => Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
+  function unhashed(line, h) { // the canonical body the hash covers: the raw line without its own "hash" member
+    const a = '"hash":"' + h + '",', b = ',"hash":"' + h + '"';
+    return line.includes(a) ? line.replace(a, '') : line.replace(b, '');
+  }
+  async function liveLedger(snapshot) {
+    if (!(window.fetch && window.crypto && window.crypto.subtle && window.TextEncoder)) throw new Error('this browser cannot fetch and hash');
+    const fetchText = (f) => fetch(RAW + f, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(`${f} returned HTTP ${r.status}`); return r.text(); });
+    const [text, anchorsMd] = await Promise.all([fetchText('forecasts.jsonl'), fetchText('ANCHORS.md').catch(() => '')]);
+    const lines = text.split(/\r?\n/).filter((s) => s.trim());
+    const records = lines.map((s) => JSON.parse(s));
+    const enc = new TextEncoder();
+    const digests = await Promise.all(lines.map((s, i) => window.crypto.subtle.digest('SHA-256', enc.encode(unhashed(s, records[i].hash)))));
+    const badHash = records.filter((r, i) => hex(digests[i]) !== r.hash).map((r) => r.seq);
+    const snap = (snapshot.records || []).slice().sort((a, b) => a.seq - b.seq);
+    const prefix = snap.length <= records.length && snap.every((r, i) => records[i].hash === r.hash);
+    const anchors = [];
+    anchorsMd.replace(/\|\s*(\S+Z)\s*\|\s*(\d+)\s*\|\s*`([0-9a-f]{64})`\s*\|/g, (m, t, s, h) => { anchors.push({ t, seq: +s, h }); return m; });
+    const inCopy = anchors.filter((a) => a.seq < records.length);
+    const out = { records, n: records.length, hashOk: records.length - badHash.length, badHash, prefix, snapN: snap.length,
+      anchors: anchors.length, anchorsInCopy: inCopy.length, anchorsOk: inCopy.filter((a) => records[a.seq].hash === a.h).length,
+      fetched: new Date().toISOString().slice(0, 19) + 'Z' };
+    out.ok = !badHash.length && prefix && out.anchorsOk === out.anchorsInCopy;
+    if (!out.ok) out.error = badHash.length ? `${badHash.length} record hashes do not match their content` : !prefix ? 'it does not extend the bundled snapshot unchanged' : 'an anchored head hash does not match';
+    return out;
+  }
+  const timeout = (ms) => new Promise((resolve, reject) => setTimeout(() => reject(new Error(`no answer from GitHub within ${ms / 1000} s`)), ms));
+  function run(LIVE) {
+    try { start(LIVE); } catch (e) { console.error(e); root.innerHTML = `<p class="pe-error">The terminal could not start: ${esc(e.message)}</p>`; }
+  }
+  Promise.race([liveLedger(D.ledger || {}), timeout(6000)]).then(run, (e) => run({ ok: false, error: String((e && e.message) || e) }));
+
+  function start(LIVE) {
 
   // ------------------------------------------------------------------ formatting
   const MINUS = '−';
@@ -84,7 +126,8 @@
   const dlButtons = (id) => `<span class="pe-dl"><button type="button" class="pe-btn pe-btn--sm" data-dl="${id}|csv">CSV</button><button type="button" class="pe-btn pe-btn--sm" data-dl="${id}|json">JSON</button></span>`;
 
   // ------------------------------------------------------------------ data
-  const R = D.recession || {}, E = D.earnings || {}, M = D.macro || {}, I = D.info || {}, SY = D.synthetic || {}, L = D.ledger || {}, BN = D.bayesnet || {};
+  const R = D.recession || {}, E = D.earnings || {}, M = D.macro || {}, I = D.info || {}, SY = D.synthetic || {}, BN = D.bayesnet || {};
+  const L = LIVE && LIVE.ok ? Object.assign({}, D.ledger, { records: LIVE.records, summary: null }) : (D.ledger || {});
   const RS = R.summary || {}, ES = E.summary || {}, MS = M.summary || {}, IS = I.summary || {}, SS = SY.summary || {};
   const LREC = (L.records || []).slice().sort((a, b) => a.seq - b.seq);
   const FC = LREC.filter((r) => r.type === 'forecast');
@@ -101,8 +144,22 @@
     const GEN = '0'.repeat(64);
     let prev = GEN, ok = 0; const bad = [];
     LREC.forEach((r, i) => { if (r.prev_hash === prev && r.seq === i) ok++; else bad.push(r.seq); prev = r.hash; });
-    return { ok, bad, n: LREC.length, head: prev, headMatches: !!(L.verify && L.verify.head === prev) };
+    const live = !!(LIVE && LIVE.ok), headMatches = !!(L.verify && L.verify.head === prev);
+    const verified = bad.length === 0 && (live || (!!L.verify && L.verify.ok === true && headMatches));
+    return { ok, bad, n: LREC.length, head: prev, headMatches, live, verified };
   })();
+  function ledgerScore() { // resolved, non-void forecasts recorded before their event closed
+    const rows = FC.filter((r) => RESOLVED.has(r.event_id) && !VOID.has(r.event_id) && Date.parse(r.ts) < Date.parse(r.close_time));
+    const y = rows.map((r) => (RESOLVED.get(r.event_id).outcome >= 0.5 ? 1 : 0)), p = rows.map((r) => r.p);
+    const withM = rows.map((r, i) => [get(r, 'market.mid', null), y[i], p[i]]).filter((x) => isNum(x[0]));
+    return { n: rows.length, days: uniq(rows.map((r) => String(r.close_time).slice(0, 10))).length, nM: withM.length,
+      brier: rows.length ? P.brier(p, y) : null, ll: rows.length ? P.logLoss(p, y) : null,
+      bMarket: withM.length ? P.brier(withM.map((x) => x[0]), withM.map((x) => x[1])) : null,
+      bModelM: withM.length ? P.brier(withM.map((x) => x[2]), withM.map((x) => x[1])) : null };
+  }
+  const LEDGER_SRC = CHAIN.live
+    ? `live from <code>ledger/forecasts.jsonl</code> on GitHub, fetched ${esc(utc(LIVE.fetched))}`
+    : `snapshot bundled with this page (${esc(utc(D.generated_utc))}); live copy not used: ${esc((LIVE && LIVE.error) || 'not fetched')}`;
   function status(r) {
     if (VOID.has(r.event_id)) return { key: 'void', label: 'void' };
     const res = RESOLVED.get(r.event_id);
@@ -292,9 +349,10 @@
     Object.entries(o || {}).forEach(([k, v]) => { const key = pre ? pre + '.' + k : k; if (v && typeof v === 'object' && !Array.isArray(v)) flat(v, key, out); else out[key] = v; });
     return out;
   }
-  function toCSV(rows) {
-    const cols = [], seen = new Set();
+  function toCSV(rows, tail) { // tail: columns to put last (provenance)
+    const cols = [], seen = new Set(tail || []);
     rows.forEach((r) => Object.keys(r).forEach((k) => { if (!seen.has(k)) { seen.add(k); cols.push(k); } }));
+    cols.push(...(tail || []));
     const cell = (v) => { if (v == null) return ''; if (typeof v === 'object') v = JSON.stringify(v); v = String(v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     return [cols.map(cell).join(',')].concat(rows.map((r) => cols.map((c) => cell(r[c])).join(','))).join('\r\n') + '\r\n';
   }
@@ -308,12 +366,26 @@
     } catch (e) { console.error(e); }
   }
   const DL = {};
+  const DS_STUDY = { scoresR: 'recession', testsR: 'recession', forecastsR: 'recession', scoresE: 'earnings', testsE: 'earnings', quarterE: 'earnings',
+    scoresM: 'macro', familyM: 'macro', infoI: 'info', balancedI: 'info', s1: 'synthetic', s2: 'synthetic', s3: 'synthetic' };
+  function provenance(id) { // what every download says about itself: run, code, model version, and for the ledger where it came from
+    const m = get(D, (DS_STUDY[id] || '_') + '.manifest', null) || {};
+    const p = { dataset: (DL[id] || {}).name || id, downloaded_utc: new Date().toISOString().slice(0, 19) + 'Z', model_version: D.model_version || '', bundle_generated_utc: D.generated_utc || '' };
+    if (m.experiment_id) Object.assign(p, { experiment_id: m.experiment_id, study: m.study || '', run_utc: m.created_utc || '', git_commit: get(m, 'code.git_commit', ''), source_sha256: get(m, 'code.source_sha256', ''), preregistration: m.preregistration || '' });
+    if (id === 'ledger') Object.assign(p, { ledger_source: CHAIN.live ? RAW + 'forecasts.jsonl' : 'snapshot in data/terminal_data.json', ledger_fetched_utc: CHAIN.live ? LIVE.fetched : '', ledger_head: CHAIN.head, ledger_verified: CHAIN.verified });
+    return p;
+  }
   function doDownload(id, fmt) {
     const d = DL[id];
     if (!d) return;
     const data = d.rows();
-    if (fmt === 'csv') saveFile(d.name + '.csv', toCSV((Array.isArray(data) ? data : [data]).map((r) => flat(r))), 'text/csv');
-    else saveFile(d.name + '.json', JSON.stringify(data, null, 2), 'application/json');
+    if (id === 'bundle') { saveFile(d.name + '.json', JSON.stringify(data, null, 2), 'application/json'); return; } // carries generated_utc, model_version and every manifest
+    const prov = provenance(id);
+    if (fmt === 'csv') {
+      const pc = {};
+      Object.keys(prov).forEach((k) => { pc['_' + k] = prov[k]; });
+      saveFile(d.name + '.csv', toCSV((Array.isArray(data) ? data : [data]).map((r) => Object.assign(flat(r), pc)), Object.keys(pc)), 'text/csv');
+    } else saveFile(d.name + '.json', JSON.stringify({ provenance: prov, rows: data }, null, 2), 'application/json');
   }
   // ------------------------------------------------------------------ shell, tabs, URL hash
   const TABS = [['overview', 'Overview'], ['dashboard', 'Probability dashboard'], ['explorer', 'Event explorer'], ['bayes', 'Bayesian updating'],
@@ -322,21 +394,22 @@
   const TAB_KEYS = TABS.map((t) => t[0]);
   const RENDER = {};
   function shell() {
-    const v = L.verify || {};
-    const ok = v.ok === true && CHAIN.bad.length === 0 && CHAIN.headMatches;
+    const ok = CHAIN.verified;
+    const chipTitle = CHAIN.live ? `Live ledger, fetched ${utc(LIVE.fetched)}: ${LIVE.hashOk}/${LIVE.n} SHA-256 hashes recomputed in your browser`
+      : `Snapshot bundled with this page; live copy not used: ${(LIVE && LIVE.error) || 'not fetched'}`;
     root.innerHTML = `
 <div class="pe-shell">
   <header class="pe-top">
     <div class="pe-brand"><b>Prediction-market probability engine</b><span>Source aggregation, market comparison and calibration. Study results from the pre-registered runs; everything interactive is computed in your browser.</span></div>
     <div class="pe-status" aria-label="Data status">
-      <span class="pe-chip ${ok ? 'is-ok' : 'is-bad'}" title="Python verifier: ${v.ok ? 'ok' : 'failed'}; chain links re-checked in your browser: ${CHAIN.ok}/${CHAIN.n}"><i></i>Ledger ${ok ? 'verified' : 'check failed'} · ${int(v.records)} records · <code>${esc(shortHash(v.head))}</code></span>
+      <span class="pe-chip ${ok ? 'is-ok' : 'is-bad'}" title="${esc(chipTitle)}; chain links re-checked: ${CHAIN.ok}/${CHAIN.n}"><i></i>Ledger ${CHAIN.live ? 'live' : 'snapshot'} · ${ok ? 'verified' : 'check failed'} · ${int(CHAIN.n)} records · <code>${esc(shortHash(CHAIN.head))}</code></span>
       <span class="pe-chip"><i class="is-acc"></i>${esc(D.model_version || 'pmpe')} · pmpe.js ${esc(P.version || '')}</span>
       <span class="pe-chip">Results ${esc(utc(D.generated_utc))}</span>
     </div>
   </header>
   <nav class="pe-tabs" role="tablist" aria-label="Terminal sections">${TABS.map(([k, l], i) => `<button type="button" role="tab" id="pe-tab-${k}" aria-controls="pe-panel-${k}" aria-selected="false" tabindex="-1" data-tab="${k}"><span class="n">${String(i + 1).padStart(2, '0')}</span>${l}</button>`).join('')}</nav>
   ${TABS.map(([k]) => `<section class="pe-panel" role="tabpanel" id="pe-panel-${k}" aria-labelledby="pe-tab-${k}" data-panel="${k}" hidden></section>`).join('')}
-  <footer class="pe-foot">Study results: <code>data/terminal_data.js</code>, generated ${esc(utc(D.generated_utc))} by ${esc(D.model_version || 'pmpe')}. Interactive numbers: <code>pmpe.js</code> ${esc(P.version || '')}, the browser port of the Python core, checked against it value by value. Badges say what each panel shows: <b>historical one-time test</b> (pre-registered, run once on held-out data), <b>descriptive</b>, <b>synthetic</b> (simulation with a known truth), <b>live</b> (forecast ledger), <b>illustrative</b> (teaching parameters). Not investment advice: the model did not beat the market in study M, and ledger forecasts are recorded, never traded. Code, pre-registration and tutorial: <a href="${REPO}" target="_blank" rel="noopener">github.com/RasmusCodes/prediction-market-probability-engine</a> · <a href="${esc(BASE)}data/terminal_data.json" download>results bundle (JSON)</a></footer>
+  <footer class="pe-foot">Study results: <code>data/terminal_data.js</code>, generated ${esc(utc(D.generated_utc))} by ${esc(D.model_version || 'pmpe')}. Ledger: ${LEDGER_SRC}. Interactive numbers: <code>pmpe.js</code> ${esc(P.version || '')}, the browser port of the Python core, checked against it value by value. Badges say what each panel shows: <b>historical one-time test</b> (pre-registered, run once on held-out data), <b>descriptive</b>, <b>synthetic</b> (simulation with a known truth), <b>live</b> (forecast ledger), <b>illustrative</b> (teaching parameters). Not investment advice: the model did not beat the market in study M, and ledger forecasts are recorded, never traded. Code, pre-registration and tutorial: <a href="${REPO}" target="_blank" rel="noopener">github.com/RasmusCodes/prediction-market-probability-engine</a> · <a href="${esc(BASE)}data/terminal_data.json" download>results bundle (JSON)</a></footer>
 </div>`;
   }
   function readHash() {
@@ -483,7 +556,7 @@
     kpi('Next close', nextClose ? esc(utc(nextClose)) : '–', 'first scheduled resolution'),
     kpi('Positive EV after fees', `${posEv} of ${FC.length}`, 'as recorded; not traded'),
     kpi('Resolved and scored', int(get(L, 'summary.resolved_scored', RESOLVED.size)), 'scores appear in Calibration'),
-    kpi('Chain', v.ok && !CHAIN.bad.length ? 'verified' : 'check failed', `head ${esc(shortHash(v.head))}`, v.ok && !CHAIN.bad.length ? 'pos' : 'neg')].join('')}</div>
+    kpi('Chain', CHAIN.verified ? 'verified' : 'check failed', `${CHAIN.live ? 'live' : 'snapshot'} · head ${esc(shortHash(CHAIN.head))}`, CHAIN.verified ? 'pos' : 'neg')].join('')}</div>
   <div class="pe-callout"><b>Not a trading signal.</b> In study M this model did not beat the market out of sample: the market's log loss was ${h2.mean_diff_market_minus_model < 0 ? 'lower' : 'higher'} by ${fx(Math.abs(h2.mean_diff_market_minus_model), 3)} nats (M-H2), and the pre-registered 2¢ rule ${h3.mean < 0 ? 'lost' : 'made'} ${cents(Math.abs(h3.mean))} per contract after fees (M-H3). These forecasts build a public, tamper-evident track record; nothing is traded.${note && note.note ? ` Ledger note: “${esc(note.note)}”` : ''}</div>
   <div class="pe-toolbar"><span class="pe-label">Event family</span>${seg('fam', [['all', 'All']].concat(fams.map((f) => [f, famInfo(f)[0]])), S.dashFam)}<span class="pe-note">Click a row to open it in the market-vs-model calculator.</span></div>
   <div id="pe-dash-table"></div>
@@ -492,13 +565,16 @@
   <section class="pe-card">
     ${head('Ledger verification', ['live', 'computed'])}
     <table class="pe-kv"><tbody>
-      <tr><td>Python verifier (<code>pmpe ledger verify</code>)</td><td>${v.ok ? '<span class="pos">ok</span>' : '<span class="neg">failed</span>'} · ${int(v.records)} records · ${(v.problems || []).length} problems</td></tr>
+      <tr><td>Records shown</td><td>${CHAIN.live ? '<span class="pos">live</span> · ' : '<span class="neg">snapshot</span> · '}${LEDGER_SRC}</td></tr>
+      <tr><td>SHA-256 recomputed in your browser</td><td>${LIVE && isNum(LIVE.hashOk) ? `${LIVE.hashOk} of ${LIVE.n} match${LIVE.badHash.length ? ` · mismatch at #${LIVE.badHash.join(', #')}` : ''}` : '–'}</td></tr>
       <tr><td>Chain links re-checked in your browser</td><td>${CHAIN.ok} of ${CHAIN.n} consistent${CHAIN.bad.length ? ` · broken at #${CHAIN.bad.join(', #')}` : ''}</td></tr>
-      <tr><td>Head hash matches verifier</td><td>${CHAIN.headMatches ? '<span class="pos">yes</span>' : '<span class="neg">no</span>'}</td></tr>
-      <tr><td>Head (SHA-256)</td><td class="mono wrap">${esc(v.head || '–')}</td></tr>
+      <tr><td>Bundled snapshot unchanged in the live copy</td><td>${LIVE && typeof LIVE.prefix === 'boolean' ? (LIVE.prefix ? `<span class="pos">yes</span> · first ${int(LIVE.snapN)} records identical` : '<span class="neg">no</span>') : '–'}</td></tr>
+      <tr><td>Anchored heads (<code>ledger/ANCHORS.md</code>)</td><td>${LIVE && isNum(LIVE.anchorsOk) ? `${LIVE.anchorsOk} of ${LIVE.anchorsInCopy} match${LIVE.anchors > LIVE.anchorsInCopy ? ` (${LIVE.anchors - LIVE.anchorsInCopy} newer than this copy)` : ''}` : '–'}</td></tr>
+      <tr><td>Python verifier at export (<code>pmpe live verify</code>)</td><td>${v.ok ? '<span class="pos">ok</span>' : '<span class="neg">failed</span>'} · ${int(v.records)} records · ${(v.problems || []).length} problems${CHAIN.live ? '' : ` · head ${CHAIN.headMatches ? 'matches' : '<span class="neg">differs</span>'}`}</td></tr>
+      <tr><td>Head (SHA-256)</td><td class="mono wrap">${esc(CHAIN.head || '–')}</td></tr>
       <tr><td>First / last record</td><td>${FC.length ? esc(utc(LREC[0].ts)) + ' / ' + esc(utc(LREC[LREC.length - 1].ts)) : '–'}</td></tr>
     </tbody></table>
-    <p class="pe-note">Each record stores the SHA-256 hash of the record before it, and its own hash covers its content plus that link. Editing, deleting or reordering any old record breaks the chain at that point; the head hash is also committed to the public repository. Your browser re-checks the links; the full re-hash runs in Python.</p>
+    <p class="pe-note">Each record stores the SHA-256 hash of the record before it, and its own hash covers its content plus that link. Editing, deleting or reordering any old record breaks the chain at that point, and each head hash is committed to the public repository. Your browser fetches the current ledger from GitHub, recomputes every hash from the raw lines and checks that the snapshot bundled with this page is an unchanged prefix of it; if any check fails, it shows the snapshot instead.</p>
   </section>
   <section class="pe-card">
     ${head('Record anatomy', ['live'], `<label class="pe-field pe-field--inline"><span>Record</span><select id="pe-anat">${FC.map((r) => `<option value="${r.seq}">#${r.seq} ${esc(r.event_id)}</option>`).join('')}</select></label>`)}
@@ -1230,18 +1306,17 @@ ${c.warnings.length ? `<p class="pe-note">Warnings: ${esc(c.warnings.join('; '))
     draw(chartById('pe-rc-murphy'));
   }
   RENDER.calibration = function (el) {
-    const ledgerRows = FC.filter((r) => RESOLVED.has(r.event_id) && !VOID.has(r.event_id) && Date.parse(r.ts) < Date.parse(r.close_time));
+    const LS = ledgerScore();
     let ledgerHtml;
-    if (!ledgerRows.length) {
+    if (!LS.n) {
       const next = FC.filter((r) => status(r).key === 'open').map((r) => r.close_time).sort()[0];
       ledgerHtml = `<p class="pe-empty-state">No ledger forecast has resolved yet (0 of ${FC.length}). ${next ? `The first event closes ${esc(utc(next))}; ` : ''}scores appear here once resolution records are appended to the ledger, and only forecasts recorded before each event's close count.</p>`;
     } else {
-      const y = ledgerRows.map((r) => (RESOLVED.get(r.event_id).outcome >= 0.5 ? 1 : 0)), p = ledgerRows.map((r) => r.p);
-      const withM = ledgerRows.map((r, i) => [get(r, 'market.mid', null), y[i], p[i]]).filter((x) => isNum(x[0]));
       ledgerHtml = `<div class="pe-kpis">${[
-        kpi('Resolved forecasts', int(ledgerRows.length), `of ${FC.length}`), kpi('Model Brier', fx(P.brier(p, y), 4), `log loss ${fx(P.logLoss(p, y), 4)}`),
-        kpi('Market Brier (same set)', withM.length ? fx(P.brier(withM.map((x) => x[0]), withM.map((x) => x[1])), 4) : '–', `${withM.length} with a two-sided quote`),
-        kpi('Model Brier on that set', withM.length ? fx(P.brier(withM.map((x) => x[2]), withM.map((x) => x[1])), 4) : '–', 'like-for-like')].join('')}</div>`;
+        kpi('Resolved forecasts', int(LS.n), `of ${FC.length}`), kpi('Model Brier', fx(LS.brier, 4), `log loss ${fx(LS.ll, 4)}`),
+        kpi('Market Brier (same set)', fx(LS.bMarket, 4), `${LS.nM} with a two-sided quote`),
+        kpi('Model Brier on that set', fx(LS.bModelM, 4), 'like-for-like')].join('')}</div>
+<p class="pe-note">${int(LS.n)} resolved forecasts from ${LS.days} release ${LS.days === 1 ? 'day' : 'days'}. Markets settled by the same report move with the same surprise, so there are far fewer independent observations than forecasts; study M (${int(MS.test_markets)} markets, ${int(MS.test_releases)} releases) is the test, and this is the running record.</p>`;
     }
     el.innerHTML = `
 <section class="pe-card">
@@ -1436,6 +1511,7 @@ ${c.warnings.length ? `<p class="pe-note">Warnings: ${esc(c.warnings.join('; '))
   };
   // ------------------------------------------------------------------ 9. experiments
   function comparisonRows() {
+    const LS0 = ledgerScore();
     const v = (h) => (isNum(h.p_holm) ? (h.p_holm < 0.05 && h.mean_diff < 0 ? 'supported' : 'not supported') : '–');
     const rh = [0, 1].map((i) => hyp(RH, i)), eh = [0, 1, 2, 3].map((i) => hyp(EH, i));
     const h1 = MH['M-H1'] || {}, h2 = MH['M-H2'] || {}, h3 = MH['M-H3'] || {}, bs = h3.bootstrap || {};
@@ -1467,7 +1543,8 @@ ${c.warnings.length ? `<p class="pe-note">Warnings: ${esc(c.warnings.join('; '))
       { study: 'S3', type: 'synthetic', question: 'How much apparent EV survives model noise?', sample: `${s3.length ? (SY.s3 || []).length : 0} settings`, window: 'simulation',
         metric: 'Apparent vs realized EV per contract', result: `σ = ${sHi}: raw ${sc(g('raw').apparent_ev)} apparent, ${sc(g('raw').realised_ev)} realized; shrunk ${sc(g('shrunk').apparent_ev)} apparent`, verdict: 'apparent edges overstate realized ones', experiment_id: man(SY.manifest, 'experiment_id'), created: man(SY.manifest, 'created_utc') },
       { study: 'Ledger', type: 'live', question: 'Forecasts recorded before the outcome', sample: `${FC.length} forecasts, ${RESOLVED.size} resolved`, window: FC.length ? `${utc(FC[0].ts)} to ${utc(FC[FC.length - 1].ts)}` : '',
-        metric: 'Brier and log loss once resolved', result: get(L, 'verify.ok', false) ? `chain verified, ${get(L, 'verify.records', 0)} records` : 'chain check failed', verdict: RESOLVED.size ? 'scored' : 'awaiting resolutions', experiment_id: 'head ' + shortHash(get(L, 'verify.head', '')), created: FC.length ? FC[0].ts : '' },
+        metric: 'Brier and log loss once resolved', result: (LS0.n ? `model Brier ${fx(LS0.brier, 4)} on ${LS0.n} resolved${LS0.nM ? `; on the ${LS0.nM} with quotes, market ${fx(LS0.bMarket, 4)} vs model ${fx(LS0.bModelM, 4)}` : ''}; ` : '') + (CHAIN.verified ? `chain verified, ${CHAIN.n} records (${CHAIN.live ? 'live' : 'snapshot'})` : 'chain check failed'),
+        verdict: LS0.n ? `running record: ${LS0.days} release ${LS0.days === 1 ? 'day' : 'days'} so far, no test` : 'awaiting resolutions', experiment_id: 'head ' + shortHash(CHAIN.head), created: FC.length ? FC[0].ts : '' },
     ];
   }
   const DATASETS = [['scoresR', 'R scores', () => R.scores, 'pmpe_R_scores'], ['testsR', 'R tests', () => R.tests, 'pmpe_R_tests'], ['forecastsR', 'R forecasts', () => R.forecasts, 'pmpe_R_forecasts'],
@@ -1633,5 +1710,6 @@ ${secs.map(([id, title, ch, body, check], i) => `<section class="pe-card pe-math
     if (h.event) { const rec = FC.find((r) => r.event_id === h.event); if (rec) loadCalc(rec, false); }
     activate(h.tab || 'overview', { noHash: !h.tab });
   }
-  try { boot(); } catch (e) { console.error(e); root.innerHTML = `<p class="pe-error">The terminal could not start: ${esc(e.message)}</p>`; }
+  boot();
+  } // start
 })();

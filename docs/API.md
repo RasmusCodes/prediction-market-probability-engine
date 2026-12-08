@@ -69,3 +69,13 @@ check it against `web/test/golden.json`, written by `scripts/make_golden.py` fro
 The terminal (`web/index.html`) loads `pmpe.js`, `data/terminal_data.js`, Plotly and KaTeX and opens on
 `#tab=overview|dashboard|explorer|bayes|evidence|market|calibration|scenarios|experiments|math`
 (`&event=<ticker>` prefills the calculator, `&q=2008Q4` selects a recession quarter).
+
+At load the terminal fetches `ledger/forecasts.jsonl` and `ledger/ANCHORS.md` from this repository (raw.githubusercontent.com),
+recomputes every record's SHA-256 from its raw line, checks the chain links and the anchored heads, and requires the
+bundled snapshot to be an unchanged prefix. Only then does it show the live copy; otherwise (offline, `file://` without
+network, any check failing) it shows the snapshot in `data/terminal_data.js` and says why.
+
+Downloads carry provenance: JSON files are `{"provenance": {...}, "rows": [...]}`, CSV files end with `_`-prefixed
+columns holding the same fields: dataset, download time, model version, bundle time, and for study tables the
+experiment id, study, run time, git commit, source hash and pre-registration; for the ledger, its source URL, fetch time,
+head hash and verification result. The whole-bundle download is `terminal_data.json` as exported.

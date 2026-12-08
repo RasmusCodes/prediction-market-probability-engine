@@ -43,6 +43,10 @@ Nothing here trades. Market access is read-only, and no strategy tested showed a
 | I - information in prices | Kalshi, five domains | Macro prices resolve most uncertainty a week before close (skill 0.32 to 0.36); corporate KPI markets learn late (0.17 to 0.35). |
 | S - simulations | known truth | Naive Bayes' excess loss climbs to 0.53 as sources correlate; dependence-adjusted Bayes stays within 0.006 of the truth and wins 58 of 96 settings; apparent edges overstate realised ones whenever a model is noisier than the market. |
 
+**Live ledger.** The 33 forecasts recorded 2026-12-01 for the November payrolls and unemployment-rate markets resolved
+on 2026-12-04. On the 25 with a two-sided quote the market scored better (Brier 0.291 vs 0.303), as in study M. One
+release day is one observation, not a test; `pmpe live daily` keeps adding forecasts and resolutions.
+
 Full tables, deviations from the pre-registration and limitations: [docs/RESULTS.md](docs/RESULTS.md).
 
 ## Quick start

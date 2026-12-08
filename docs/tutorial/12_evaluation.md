@@ -80,5 +80,7 @@ right sequence number; double resolution and back-dated records are refused; lat
 
 ## In the terminal
 
-*Probability dashboard*: the ledger with its verification status and head hash; *Experiments*: every study's
-experiment id, creation time, metric, result and verdict, with downloads.
+*Probability dashboard*: the ledger with its verification status and head hash. The terminal fetches the current
+ledger from the repository and recomputes every record's hash in your browser, so you can check the chain without
+installing anything. *Calibration*: the resolved forecasts' Brier score and log loss, next to the market's on the same
+markets. *Experiments*: every study's experiment id, creation time, metric, result and verdict, with downloads.

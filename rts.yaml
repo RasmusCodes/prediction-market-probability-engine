@@ -2,5 +2,5 @@
 name: "Prediction-market probability engine"
 category: "quant_trading"
 summary: "Bayesian evidence aggregation without double counting, calibration tracking and model-versus-market comparison after fees; pre-registered studies on recessions, I/B/E/S earnings beats and Kalshi macro markets, plus a hash-chained live forecast ledger."
-data_sources: ["Kalshi public API", "Polymarket public API", "NBER", "Philadelphia Fed SPF", "NY Fed yield curve", "FRED", "BLS", "Cleveland Fed nowcasts", "Atlanta Fed GDPNow", "I/B/E/S (WRDS, local)"]
+data_sources: ["Kalshi public API", "NBER", "Philadelphia Fed SPF", "NY Fed yield curve", "FRED", "BLS", "Cleveland Fed nowcasts", "Atlanta Fed GDPNow", "I/B/E/S (WRDS, local)"]
 outputs: ["results/rts_experiments.json", "results/*/summary.json", "results/*/qros-run.json", "ledger/forecasts.jsonl", "web/data/terminal_data.json"]
