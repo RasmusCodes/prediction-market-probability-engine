@@ -1,8 +1,9 @@
 """Export the browser terminal's data: web/data/terminal_data.js (window.PMPE_DATA) and the same as JSON files.
 
 Only public data and aggregated results are exported: the recession panel (public sources), aggregate tables of
-the I/B/E/S and Kalshi studies, the simulation summaries, and the live ledger (forecasts with the single quote
-each was compared with). No vendor rows and no venue price histories.
+the I/B/E/S, Kalshi and Kalshi-vs-Polymarket studies, the simulation summaries, and the live ledger (forecasts with
+the single quote each was compared with, plus Polymarket's price for the same proposition at the same time where
+one matches). No vendor rows and no venue price histories.
 
 Run:  pmpe export web   (or python -m pmpe.export.web)
 """
@@ -72,6 +73,9 @@ def main():
                       "s3": csv(RES / "synthetic" / "s3_edge_realisation.csv"), "summary": js(RES / "synthetic" / "summary.json"),
                       "manifest": js(RES / "synthetic" / "manifest.json")},
         "ledger": {"records": led.records(), "verify": led.verify(), "summary": led.summary()},
+        "venues": {"scores": csv(RES / "venues" / "scores.csv"), "by_family": csv(RES / "venues" / "by_family.csv"),
+                   "summary": js(RES / "venues" / "summary.json"), "manifest": js(RES / "venues" / "manifest.json"),
+                   "ledger": csv(RES / "venues" / "ledger_polymarket.csv")},
         "bayesnet": deal_network(),
     }
     text = json.dumps(data, allow_nan=False, default=str)

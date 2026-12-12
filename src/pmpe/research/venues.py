@@ -398,6 +398,17 @@ def ledger_compare() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def write_ledger_compare() -> pd.DataFrame:
+    """results/venues/ledger_polymarket.csv: one row per matched ledger forecast (refreshable; not a test)."""
+    lc = ledger_compare()
+    out = RESULTS / "venues"
+    out.mkdir(parents=True, exist_ok=True)
+    if len(lc):
+        lc = lc.assign(union=lc["union"].map(json.dumps))
+    lc.to_csv(out / "ledger_polymarket.csv", index=False)
+    return lc
+
+
 def dry_run() -> dict:
     """Matching on metadata only (no Polymarket prices or settlements read)."""
     k = attach_kalshi_quotes(load_kalshi())
@@ -419,11 +430,18 @@ def dry_run() -> dict:
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="pmpe study venues")
     ap.add_argument("--dry-run", action="store_true", help="matching counts from metadata only")
+    ap.add_argument("--ledger", action="store_true", help="only refresh the ledger comparison (descriptive)")
     a = ap.parse_args(argv)
     if a.dry_run:
         print(json.dumps(to_jsonable(dry_run()), indent=1, default=str))
         return
+    if a.ledger:
+        lc = write_ledger_compare()
+        print(json.dumps({"ledger_forecasts_matched": len(lc),
+                          "priced": int((lc["poly_status"] == "ok").sum()) if len(lc) else 0}))
+        return
     r = run()
+    write_ledger_compare()
     print(json.dumps(to_jsonable({k: v for k, v in r["summary"].items() if k != "sensitivity"}), indent=1))
 
 
