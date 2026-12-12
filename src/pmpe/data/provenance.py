@@ -18,7 +18,7 @@ from pathlib import Path
 
 import requests
 
-__all__ = ["USER_AGENT", "data_root", "fetch", "file_sha256", "provenance_of", "utcnow"]
+__all__ = ["USER_AGENT", "data_root", "fetch", "file_sha256", "provenance_of", "store_response", "utcnow"]
 
 USER_AGENT = "pmpe-research/1.0 (+https://github.com/RasmusCodes/prediction-market-probability-engine)"
 
@@ -48,6 +48,28 @@ def provenance_of(path: str | Path) -> dict | None:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
 
+def store_response(content: bytes, url: str, source: str, name: str, *, status: int = 200,
+                   terms: str = "") -> Path:
+    """Write downloaded bytes to data/raw/<source>/<name> with its .prov.json and a FETCH_LOG.jsonl line.
+
+    The record holds the final URL (with query string), UTC retrieval time, HTTP status, byte count, SHA-256 and the
+    terms note. ``name`` may contain sub-folders (``gamma/events_10008_0.json``).
+    """
+    dest = data_root() / "raw" / source / name
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_suffix(dest.suffix + ".part")
+    tmp.write_bytes(content)
+    os.replace(tmp, dest)
+    rec = {"url": url, "source": source, "name": name, "retrieved_utc": utcnow(), "status": status,
+           "bytes": len(content), "sha256": hashlib.sha256(content).hexdigest(), "terms": terms}
+    Path(str(dest) + ".prov.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
+    log = data_root() / "raw" / "FETCH_LOG.jsonl"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    with log.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(rec) + "\n")
+    return dest
+
+
 def fetch(url: str, source: str, name: str, *, terms: str = "", params: dict | None = None,
           max_age_hours: float | None = None, timeout: float = 60.0, retries: int = 3) -> Path:
     """Download ``url`` to data/raw/<source>/<name> unless a fresh enough copy exists; return the path."""
@@ -66,15 +88,7 @@ def fetch(url: str, source: str, name: str, *, terms: str = "", params: dict | N
         try:
             r = requests.get(url, params=params, headers={"User-Agent": USER_AGENT}, timeout=timeout)
             r.raise_for_status()
-            tmp = dest.with_suffix(dest.suffix + ".part")
-            tmp.write_bytes(r.content)
-            os.replace(tmp, dest)
-            rec = {"url": r.url, "source": source, "name": name, "retrieved_utc": utcnow(), "status": r.status_code,
-                   "bytes": len(r.content), "sha256": hashlib.sha256(r.content).hexdigest(), "terms": terms}
-            Path(str(dest) + ".prov.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
-            with (data_root() / "raw" / "FETCH_LOG.jsonl").open("a", encoding="utf-8") as f:
-                f.write(json.dumps(rec) + "\n")
-            return dest
+            return store_response(r.content, r.url, source, name, status=r.status_code, terms=terms)
         except Exception as e:  # network errors are retried with backoff
             last_err = e
             time.sleep(2.0 * (attempt + 1))

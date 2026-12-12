@@ -117,3 +117,61 @@ decomposition and calibration slope, with cluster bootstrap by event. Descriptiv
 
 Data that cannot be obtained as described is replaced by the nearest available source and the change is listed
 in `docs/RESULTS.md` under "Deviations from the pre-registration", with the reason.
+
+## Addendum V - the same propositions on Kalshi and Polymarket (added 2026-12-12)
+
+Written before any Polymarket price at a test decision time, and any Polymarket settlement of a matched event, was
+loaded. The commit that adds this section is pushed before those price histories are downloaded. The study runs
+once (`pmpe study venues`); its manifest names this commit. Code: `src/pmpe/research/venues.py`,
+`src/pmpe/markets/polymarket.py`.
+
+* **Seen before writing (disclosure).** Kalshi: the settled markets, hourly quotes and results of the families
+  below were loaded for study M; KXFEDDECISION was collected then (2026-11-28) but not analysed, and a few of its
+  results were displayed while checking metadata (all are public historical results). Polymarket: event and bracket
+  metadata from the Gamma API (titles, bracket labels, rules text, fee schedules, resolution-status histories) was
+  downloaded on 2026-12-11 and 2026-12-12 to build the matching. Those pages also carry final outcome prices; the
+  collector stores a settlement status per bracket, but no settlement or price of a matched event was printed or
+  used. A metadata-only dry run of the matching found 326 Kalshi markets with a two-sided quote that match a
+  Polymarket union (headline CPI one-month 64, 12-month 87, core CPI one-month 6, 12-month 15, unemployment 70, FOMC
+  24, payroll near-matches 60) on 54 release dates.
+* **Price definition, checked first on open markets only (none is in the test set), 2026-12-12.** The older CLOB
+  price-history endpoint is retired (HTTP 410); data-api `/v2/prices-history` replaces it and keeps three-hour
+  buckets for the whole history. The newest one-minute point equalled the live bid-ask midpoint within half a cent
+  on all 30 books checked (29 had spreads of 10 cents or less), and all 570 three-hour points that could tell the
+  difference carried the one-minute price at their own timestamp, not at the end of their bucket. A point stamped t
+  is therefore read as the midpoint at t.
+* **Markets.** Kalshi: the study M series (KXCPI, KXCPICORE, KXCPIYOY, KXCPICOREYOY, KXPAYROLLS, KXU3, KXGDP;
+  "above K" contracts) plus KXFEDDECISION and the older FEDDECISION events, as collected on 2026-11-28 (last close
+  2026-11-10). Polymarket: the events of eight Gamma series (CPI one-month and 12-month change, core CPI one-month
+  and 12-month change, nonfarm payrolls, unemployment rate, quarterly GDP, FOMC decision) whose brackets partition the
+  whole published grid.
+* **Matching.** A Kalshi market is the set of published values that pay YES: for "above K", every value on the
+  published grid strictly above K; for an FOMC market, the change in the upper bound of the target range in 25-bp
+  steps. The Polymarket event for the same release (family and reference month; reference quarter for GDP) is parsed
+  into brackets on the same grid, applying its rule that a value exactly between two brackets resolves to the higher
+  one where the rules say so. A pair is formed when the Kalshi set equals a union of whole brackets ("exact"); a main
+  event is used before its "(Higher/Lower Brackets)" companion. Payrolls also use near-matches: Kalshi "above K"
+  against the Polymarket union "K or more", whose payout sets differ only when the first print is exactly K
+  thousand. No other near-matches are used, so GDP, whose strikes sit on Polymarket's bracket edges, drops out.
+* **Prices at the decision time T = Kalshi close - 24 hours, on both venues.** Kalshi: study M's rule (mid of the
+  last hourly candle ending at or before T within 72 hours; two-sided quotes only). Polymarket: for every bracket of
+  the event, the last three-hour point at or before T within 72 hours; p = (sum over the union) / (sum over all
+  brackets). A pair is dropped, and counted, when any bracket has no price or the bracket sum lies outside
+  [0.90, 1.10]. Both probabilities are clipped to [0.001, 0.999] before scoring.
+* **Outcome.** Kalshi's result. Polymarket's own settlement of the union (sum of its brackets' YES payouts; 50-50
+  and price resolutions counted as fractional) is reported next to it.
+* **Hypotheses (Holm family V, all pairs).** A release is a Kalshi close date (UTC), so the CPI markets of one
+  report form one release, as do payrolls and unemployment. V-H1: Kalshi and Polymarket log losses differ
+  (two-sided Diebold-Mariano on release-level average losses in time order, lag 2). V-H2: Polymarket adds
+  information beyond Kalshi (logistic regression of the outcome on both logits; the Polymarket coefficient is
+  positive; one-sided t with G - 1 degrees of freedom, standard errors clustered by release). V-H3: Kalshi adds
+  information beyond Polymarket (same regression, Kalshi coefficient).
+* **Descriptive, no tests.** Per family: pairs, releases, mean and median absolute price gap, share of gaps above 5
+  cents, correlation, log loss and Brier score of each venue, median Kalshi spread and Polymarket bracket sum;
+  settlement agreement between the venues.
+* **Sensitivity, reported only.** Exact matches only; pairs whose Polymarket settlement is whole and equals
+  Kalshi's; unnormalised Polymarket sums without the bracket-sum filter.
+* **Not claimed.** No trading or arbitrage result: both price series are midpoints, not executable prices, and the
+  venues' fees, rules and settlement processes differ.
+* **Ledger comparison (descriptive).** For each live-ledger forecast whose Kalshi proposition matches a Polymarket
+  union, Polymarket's price at the forecast time is shown next to it in the terminal. It is not part of any test.
