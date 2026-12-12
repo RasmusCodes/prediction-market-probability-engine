@@ -175,3 +175,8 @@ once (`pmpe study venues`); its manifest names this commit. Code: `src/pmpe/rese
   venues' fees, rules and settlement processes differ.
 * **Ledger comparison (descriptive).** For each live-ledger forecast whose Kalshi proposition matches a Polymarket
   union, Polymarket's price at the forecast time is shown next to it in the terminal. It is not part of any test.
+* **Correction (2026-12-12, after the push above and before the run).** Unit tests written after the push showed
+  that the code's near-match test missed an open-ended top bracket (Kalshi "above K" against Polymarket's highest
+  bracket "K or more"), so it dropped payroll pairs that the rule above includes. The fix was committed before any
+  price was read. The metadata dry run then gives 70 payroll near-matches: 336 pairs in all, still on 54 release
+  dates.

@@ -416,9 +416,11 @@ def replicate(brackets: list[Bracket], prop) -> tuple[list[Bracket] | None, str]
             straddle.append(br)
     if not straddle:
         return (inside, "exact") if inside else (None, "empty")
+    # one-off: the bracket reaches exactly one grid value past a proposition boundary and stays inside on its other
+    # side (an open-ended bracket stays inside only when the proposition is open on that side too)
     one_off = all(
-        (a is not None and br.a is not None and br.a < a and br.b is not None and a - br.a == 1 and (b is None or br.b <= b))
-        or (b is not None and br.b is not None and br.b > b and br.a is not None and br.b - b == 1 and (a is None or br.a >= a))
+        (a is not None and br.a is not None and a - br.a == 1 and (b is None or (br.b is not None and br.b <= b)))
+        or (b is not None and br.b is not None and br.b - b == 1 and (a is None or (br.a is not None and br.a >= a)))
         for br in straddle)
     return None, ("edge1" if one_off else "straddle")
 
