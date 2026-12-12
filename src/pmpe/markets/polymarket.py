@@ -131,6 +131,10 @@ class PolymarketClient:
         data-api /v2/prices-history takes absolute ranges of at most 15 days (start inclusive, end exclusive) and
         pages with a cursor. Three-hour (10800 s) and twelve-hour buckets are kept for the whole history; finer
         buckets only for recent weeks (docs read 2026-12-12).
+
+        Only full buckets are kept (resolution_seconds equal to bucket_s). Each response also ends with a "final
+        observation" (resolution_seconds 0) that carries the price at request time, stamped at the range's last
+        bucket boundary: for a settled market that is the settlement price, i.e. lookahead.
         """
         pts, paths = [], []
         s, end = int(start_ts), int(end_ts) + 1
@@ -146,6 +150,8 @@ class PolymarketClient:
                 paths.append(path)
                 for x in (d or {}).get("data") or []:
                     try:
+                        if int(x.get("resolution_seconds", bucket_s)) != int(bucket_s):
+                            continue
                         t = int(x["timestamp"])
                         pts.append((t // 1000 if t > 10 ** 12 else t, float(x["price"])))
                     except (KeyError, TypeError, ValueError):
@@ -185,14 +191,17 @@ def jl(x):
 def settlement(market: dict) -> dict:
     """Final settlement of a Gamma market record.
 
-    A market counts as resolved when its UMA status history ends in "resolved" and its final outcome prices sum to
-    one; otherwise outcome prices are just the last quotes. Returns {"status": yes|no|fifty_fifty|price|unresolved,
-    "yes_value": payout of one YES token or None}.
+    A market counts as resolved when its UMA status (``umaResolutionStatus``, or the last entry of the
+    ``umaResolutionStatuses`` history) is "resolved" and its final outcome prices sum to one; otherwise outcome
+    prices are just the last quotes. Automatically resolved markets often keep a history that stops at "proposed",
+    so the single status field decides. Returns {"status": yes|no|fifty_fifty|price|unresolved, "yes_value": payout
+    of one YES token or None}.
     """
     outcomes = [str(o).strip().lower() for o in (jl(market.get("outcomes")) or [])]
     prices = jl(market.get("outcomePrices")) or []
     statuses = jl(market.get("umaResolutionStatuses")) or []
-    resolved = bool(statuses) and str(statuses[-1]).lower() == "resolved"
+    resolved = (str(market.get("umaResolutionStatus") or "").lower() == "resolved"
+                or (bool(statuses) and str(statuses[-1]).lower() == "resolved"))
     try:
         vals = [float(p) for p in prices]
     except (TypeError, ValueError):

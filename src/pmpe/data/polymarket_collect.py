@@ -23,7 +23,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ..markets.polymarket import (SERIES, PolymarketClient, classify_event, event_period, market_record,
+from ..markets.polymarket import (DATA_API, SERIES, PolymarketClient, classify_event, event_period, market_record,
                                   parse_brackets, price_at)
 from .provenance import data_root, provenance_of, utcnow
 
@@ -119,14 +119,15 @@ def collect_prices(client: PolymarketClient, windows: pd.DataFrame) -> dict:
 
 def check_prices(client: PolymarketClient, n: int = 40) -> dict:
     """What the price history measures, on open macro brackets (never on the study's settled markets):
-    (1) the newest one-minute history point against the live midpoint and spread; (2) whether a three-hour point
+    (1) the newest full one-minute bucket against the live midpoint and spread; (2) whether a three-hour point
     stamped t carries the price at t or at the end of its bucket (checked against the one-minute series over days 1-6
-    before now, where the two differ)."""
+    before now, where the two differ); (3) what the response's final observation (resolution_seconds 0) carries:
+    the price at its stamp, or the price at request time."""
     br = pd.read_parquet(root() / "brackets.parquet")
     ev = pd.read_parquet(root() / "events.parquet")
     open_ids = set(ev.loc[~ev["closed"], "event_id"])
     cand = br[br["event_id"].isin(open_ids) & br["yes_token"].notna()].sort_values("volume", ascending=False).head(n)
-    rows, sem = [], []
+    rows, sem, fin = [], [], []
     now = int(time.time())
     for _, r in cand.iterrows():
         tag = str(now)
@@ -144,7 +145,15 @@ def check_prices(client: PolymarketClient, n: int = 40) -> dict:
             at_end, _ = price_at(minute, t + BUCKET_S - 60, 120)
             if at_t is not None and at_end is not None and abs(at_t - at_end) > 1e-9:
                 sem.append({"t": t, "p_bucket": p, "minute_at_t": at_t, "minute_at_end": at_end})
-        bids = [float(x["price"]) for x in (book.get("bids") or [])]
+        raw, _ = client.get(DATA_API, "/v2/prices-history",
+                            {"token_id": r["yes_token"], "start": lo, "end": hi + 1, "bucket_seconds": BUCKET_S},
+                            f"data/check_final_{str(r['yes_token'])[-16:]}_{now}.json")
+        for x in (raw or {}).get("data") or []:
+            if int(x.get("resolution_seconds", BUCKET_S)) == 0:
+                at_stamp, _ = price_at(minute, int(x["timestamp"]), 120)
+                fin.append({"t": int(x["timestamp"]), "p_final": float(x["price"]), "minute_at_stamp": at_stamp,
+                            "live_mid": mid})
+        bids =[float(x["price"]) for x in (book.get("bids") or [])]
         asks = [float(x["price"]) for x in (book.get("asks") or [])]
         bb, ba = (max(bids) if bids else None), (min(asks) if asks else None)
         rows.append({"label": r["label"], "event": r["event_title"], "midpoint": mid, "best_bid": bb, "best_ask": ba,
@@ -165,10 +174,19 @@ def check_prices(client: PolymarketClient, n: int = 40) -> dict:
                                                                for s in sem])) if sem else None,
                "bucket_equals_minute_at_bucket_end": float(np.mean([abs(s["p_bucket"] - s["minute_at_end"]) < 1e-9
                                                                     for s in sem])) if sem else None,
+               "final_observations": len(fin),
+               "final_equals_minute_at_stamp": float(np.mean([f["minute_at_stamp"] is not None and
+                                                              abs(f["p_final"] - f["minute_at_stamp"]) < 1e-9
+                                                              for f in fin])) if fin else None,
+               "final_equals_live_mid": float(np.mean([f["live_mid"] is not None and
+                                                       abs(f["p_final"] - f["live_mid"]) < 0.0051
+                                                       for f in fin])) if fin else None,
+               "final_rows": fin,
                "semantics_rows": sem,
                "rows": json.loads(df.to_json(orient="records"))}
     (root() / "price_check.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
-    _log({k: v for k, v in summary.items() if k not in ("rows", "semantics_rows")} | {"stage": "check_prices"})
+    _log({k: v for k, v in summary.items() if k not in ("rows", "semantics_rows", "final_rows")}
+         | {"stage": "check_prices"})
     return summary
 
 

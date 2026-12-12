@@ -1,0 +1,230 @@
+{
+ "study": "V",
+ "question": "Kalshi vs Polymarket on the same macro propositions at T = Kalshi close - 24h",
+ "pairs": 325,
+ "releases": 53,
+ "events": 89,
+ "period_first": "2024-06-12",
+ "period_last": "2026-09-16",
+ "hypotheses": [
+  {
+   "id": "V-H1",
+   "claim": "Kalshi and Polymarket log losses differ (two-sided)",
+   "mean_diff_kalshi_minus_polymarket": 0.20001830862724163,
+   "dm_stat": 2.3634353733181137,
+   "p_two_sided": 0.021879172438572955,
+   "releases": 53,
+   "p_holm": 0.021879172438572955
+  },
+  {
+   "id": "V-H2",
+   "claim": "Polymarket adds information beyond Kalshi (encompassing)",
+   "coef_const_kalshi_polymarket": [
+    0.37120357742345717,
+    0.4444200541343636,
+    0.44182158465132665
+   ],
+   "se_cluster": [
+    0.4812798284904969,
+    0.09149620809017248,
+    0.07844066015361616
+   ],
+   "clusters": 53,
+   "t_polymarket": 5.632558213891555,
+   "p_one_sided": 3.638856240912453e-07,
+   "p_holm": 1.091656872273736e-06
+  },
+  {
+   "id": "V-H3",
+   "claim": "Kalshi adds information beyond Polymarket (encompassing)",
+   "coef_const_kalshi_polymarket": [
+    0.37120357742345717,
+    0.4444200541343636,
+    0.44182158465132665
+   ],
+   "se_cluster": [
+    0.4812798284904969,
+    0.09149620809017248,
+    0.07844066015361616
+   ],
+   "clusters": 53,
+   "t_kalshi": 4.857251064397917,
+   "p_one_sided": 5.662395517768879e-06,
+   "p_holm": 1.1324791035537758e-05
+  }
+ ],
+ "sample_flow": {
+  "kalshi_markets": 3697,
+  "kalshi_two_sided": 1710,
+  "matched": {
+   "exact": 479,
+   "edge1": 78
+  },
+  "unmatched_reasons": {
+   "no Polymarket event": 2515,
+   "straddle": 523,
+   "edge1": 102
+  },
+  "matched_two_sided": 336,
+  "poly_status_two_sided": {
+   "ok": 325,
+   "missing price": 11
+  }
+ },
+ "settlement": {
+  "polymarket_status": {
+   "resolved": 165,
+   "unresolved": 160
+  },
+  "resolved_but_different_from_kalshi": 10
+ },
+ "sensitivity": {
+  "exact_only": [
+   {
+    "id": "V-H1",
+    "claim": "Kalshi and Polymarket log losses differ (two-sided)",
+    "mean_diff_kalshi_minus_polymarket": 0.18771815885205662,
+    "dm_stat": 2.7606490288684253,
+    "p_two_sided": 0.00814623906361236,
+    "releases": 49,
+    "p_holm": 0.00814623906361236
+   },
+   {
+    "id": "V-H2",
+    "claim": "Polymarket adds information beyond Kalshi (encompassing)",
+    "coef_const_kalshi_polymarket": [
+     -0.08722056078817546,
+     0.6724201017028786,
+     0.46898781400988493
+    ],
+    "se_cluster": [
+     0.4251266758794056,
+     0.11167712813385829,
+     0.09827920576811745
+    ],
+    "clusters": 49,
+    "t_polymarket": 4.771994343507691,
+    "p_one_sided": 8.722373142211703e-06,
+    "p_holm": 1.7444746284423406e-05
+   },
+   {
+    "id": "V-H3",
+    "claim": "Kalshi adds information beyond Polymarket (encompassing)",
+    "coef_const_kalshi_polymarket": [
+     -0.08722056078817546,
+     0.6724201017028786,
+     0.46898781400988493
+    ],
+    "se_cluster": [
+     0.4251266758794056,
+     0.11167712813385829,
+     0.09827920576811745
+    ],
+    "clusters": 49,
+    "t_kalshi": 6.021108466336127,
+    "p_one_sided": 1.1639791722622458e-07,
+    "p_holm": 3.4919375167867373e-07
+   }
+  ],
+  "same_settlement_only": [
+   {
+    "id": "V-H1",
+    "claim": "Kalshi and Polymarket log losses differ (two-sided)",
+    "mean_diff_kalshi_minus_polymarket": 0.2787638949176158,
+    "dm_stat": 6.408974304030357,
+    "p_two_sided": 6.133179100083265e-07,
+    "releases": 29,
+    "p_holm": 1.8399537300249797e-06
+   },
+   {
+    "id": "V-H2",
+    "claim": "Polymarket adds information beyond Kalshi (encompassing)",
+    "coef_const_kalshi_polymarket": [
+     -0.0664224212105642,
+     0.1881771500136571,
+     5.765674429429138
+    ],
+    "se_cluster": [
+     15077939.304807557,
+     0.07810984535936775,
+     2096775.5516007172
+    ],
+    "clusters": 29,
+    "t_polymarket": 2.7497814084237657e-06,
+    "p_one_sided": 0.49999891282570497,
+    "p_holm": 0.49999891282570497
+   },
+   {
+    "id": "V-H3",
+    "claim": "Kalshi adds information beyond Polymarket (encompassing)",
+    "coef_const_kalshi_polymarket": [
+     -0.0664224212105642,
+     0.1881771500136571,
+     5.765674429429138
+    ],
+    "se_cluster": [
+     15077939.304807557,
+     0.07810984535936775,
+     2096775.5516007172
+    ],
+    "clusters": 29,
+    "t_kalshi": 2.4091348427063415,
+    "p_one_sided": 0.01140722384470916,
+    "p_holm": 0.02281444768941832
+   }
+  ],
+  "unnormalised_any_sum": [
+   {
+    "id": "V-H1",
+    "claim": "Kalshi and Polymarket log losses differ (two-sided)",
+    "mean_diff_kalshi_minus_polymarket": 0.20001830862724163,
+    "dm_stat": 2.3634353733181137,
+    "p_two_sided": 0.021879172438572955,
+    "releases": 53,
+    "p_holm": 0.021879172438572955
+   },
+   {
+    "id": "V-H2",
+    "claim": "Polymarket adds information beyond Kalshi (encompassing)",
+    "coef_const_kalshi_polymarket": [
+     0.37120357742345717,
+     0.4444200541343636,
+     0.44182158465132665
+    ],
+    "se_cluster": [
+     0.4812798284904969,
+     0.09149620809017248,
+     0.07844066015361616
+    ],
+    "clusters": 53,
+    "t_polymarket": 5.632558213891555,
+    "p_one_sided": 3.638856240912453e-07,
+    "p_holm": 1.091656872273736e-06
+   },
+   {
+    "id": "V-H3",
+    "claim": "Kalshi adds information beyond Polymarket (encompassing)",
+    "coef_const_kalshi_polymarket": [
+     0.37120357742345717,
+     0.4444200541343636,
+     0.44182158465132665
+    ],
+    "se_cluster": [
+     0.4812798284904969,
+     0.09149620809017248,
+     0.07844066015361616
+    ],
+    "clusters": 53,
+    "t_kalshi": 4.857251064397917,
+    "p_one_sided": 5.662395517768879e-06,
+    "p_holm": 1.1324791035537758e-05
+   }
+  ]
+ },
+ "ages_h": {
+  "kalshi_median": 0.48333333333333334,
+  "polymarket_max_bracket_median": 9.483333333333333
+ },
+ "end_gap_days_abs_max": 11.561805555555555,
+ "deviations": []
+}

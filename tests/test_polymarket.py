@@ -117,6 +117,13 @@ def test_settlement(prices, statuses, status, value):
     assert s["status"] == status and s["yes_value"] == value
 
 
+def test_settlement_reads_the_single_status_field():
+    m = mk("x", prices=("0", "1"), statuses=("proposed",))
+    assert pm.settlement(m)["status"] == "unresolved"
+    m["umaResolutionStatus"] = "resolved"                               # automatically resolved market
+    assert pm.settlement(m) == {"status": "no", "yes_value": 0.0}
+
+
 def test_polymarket_fee():
     f = PolymarketFee(rate=0.01)
     assert f.taker(0.5, 100) == pytest.approx(0.25)
@@ -182,13 +189,16 @@ def test_price_history_pages_and_windows(monkeypatch):
     def fake_get(base, path, params, name, retries=6):
         calls.append(dict(params))
         if params.get("cursor"):
-            return {"data": [{"timestamp": 2_000_000_000_000, "price": 0.2}], "pagination": {"has_more": False}}, name
+            return {"data": [{"timestamp": 2_000_000_000_000, "price": 0.2, "resolution_seconds": 10800},
+                             {"timestamp": 2_000_010_800_000, "price": 1.0, "resolution_seconds": 0}],
+                    "pagination": {"has_more": False}}, name
         return ({"data": [{"timestamp": params["start"], "price": 0.1}],
                  "pagination": {"has_more": params["start"] == 0, "next_cursor": "c1"}}, name)
 
     monkeypatch.setattr(c, "get", fake_get)
     pts, paths = c.price_history("tok", 0, 20 * 86400)
     assert (0, 0.1) in pts and (2_000_000_000, 0.2) in pts             # millisecond stamps become seconds
+    assert all(p != 1.0 for _, p in pts)                                # the final observation is dropped
     assert calls[1]["cursor"] == "c1"
     assert all(cl["end"] - cl["start"] <= pm.MAX_HISTORY_WINDOW_S for cl in calls)
     assert calls[-1]["end"] == 20 * 86400 + 1                           # end is exclusive on the API

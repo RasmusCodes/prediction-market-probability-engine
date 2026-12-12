@@ -180,3 +180,17 @@ once (`pmpe study venues`); its manifest names this commit. Code: `src/pmpe/rese
   bracket "K or more"), so it dropped payroll pairs that the rule above includes. The fix was committed before any
   price was read. The metadata dry run then gives 70 payroll near-matches: 336 pairs in all, still on 54 release
   dates.
+* **Correction 2 (2026-12-12): the first run was invalid and is replaced by one re-run.** The first run
+  (`V-2026-12-12-8bd36d86`, 16:11 UTC, commit e05a429) kept the last point of every price-history response. That
+  point is the API's "final observation" (`resolution_seconds` 0): for a settled market it carries the settlement
+  price, stamped at the last bucket boundary before T. It was therefore the "price at T" for nearly every pair: 781
+  of the 812 final observations are exactly 0 or 1, and they differ from the last full bucket by more than 5 cents
+  in half the windows. The price check above had skipped that point, and on open markets the final observation is
+  harmless: it equalled the one-minute price at its stamp in 28 of 30 cases. The run's numbers measure settlement,
+  not forecasts, and are not results. They are kept in `results/venues/run1_invalid/` and disclosed here: Polymarket
+  log loss 0.214 against Kalshi 0.375 per pair; V-H1 DM 2.36 (p 0.022); V-H2 t 5.63; V-H3 t 4.86. Two fixes, made
+  before any further price was read: the parser keeps only full three-hour buckets, which an open-market check (601
+  of 601 points) showed to be the midpoint at their own timestamp; and settlement status also reads Gamma's single
+  `umaResolutionStatus` field, because automatically resolved markets keep a status history that stops at
+  "proposed" (this affects only the settlement comparison and its sensitivity analysis). The price histories are
+  downloaded again and the study is re-run once with the design above unchanged. That re-run is the reported result.
