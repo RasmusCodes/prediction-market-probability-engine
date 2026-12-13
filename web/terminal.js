@@ -500,9 +500,11 @@
     const g = (s, m) => s3.find((r) => r.sigma_model === s && r.model === m) || {};
     const sLo = sg[0], sHi = sg[sg.length - 1];
     const q5c = `<b>Apparent edges shrink with model noise.</b> At model noise σ = ${sHi} the raw model shows ${sc(g(sHi, 'raw').apparent_ev)} apparent EV but realizes ${sc(g(sHi, 'raw').realised_ev)}; shrinking toward the market cuts the apparent EV to ${sc(g(sHi, 'shrunk').apparent_ev)}. At σ = ${sLo} most of it survives (${sc(g(sLo, 'raw').apparent_ev)} → ${sc(g(sLo, 'raw').realised_ev)}).`;
+    const vAll = (V.by_family || []).find((f) => f.family === 'all') || {}, vh1 = VH['V-H1'] || {};
+    const q2v = `<b>A second venue prices the same propositions alike.</b> On ${int(VS.pairs)} matched CPI, unemployment, FOMC and payroll propositions, Kalshi and Polymarket mids correlate ${fx(vAll.corr, 3)} (mean gap ${fx(vAll.mean_abs_gap * 100, 1)} points); log loss ${fx(vAll.ll_kalshi)} vs ${fx(vAll.ll_polymarket)} (V-H1 p = ${fmtP(vh1.p_two_sided)}).`;
     const QS = [
       ['Q1', 'When does Bayesian aggregation beat simple averaging?', [['historical', 'R', q1r], ['historical', 'E', q1e], ['synthetic', 'S1', q1s]], [['experiments', 'Experiments'], ['explorer', 'Event explorer']]],
-      ['Q2', 'How much information do market prices contain?', [['historical', 'M', q2a], ['historical', 'M', q2b], ['descriptive', 'I', q2c]], [['market', 'Market vs model'], ['experiments', 'Experiments']]],
+      ['Q2', 'How much information do market prices contain?', [['historical', 'M', q2a], ['historical', 'M', q2b]].concat(VS.pairs ? [['historical', 'V', q2v]] : [], [['descriptive', 'I', q2c]]), [['market', 'Market vs model'], ['experiments', 'Experiments']]],
       ['Q3', 'When do base rates help?', [['historical', 'E', q3a], ['historical', 'E', q3b], ['synthetic', 'S2', q3c]], [['bayes', 'Bayesian updating'], ['calibration', 'Calibration']]],
       ['Q4', 'How should correlated sources be combined?', [['historical', 'R', q4a], ['historical', 'R, E', q4b], ['synthetic', 'S1', q4c]], [['evidence', 'Evidence tree'], ['explorer', 'Event explorer']]],
       ['Q5', 'Is there positive expected value after costs?', [['historical', 'M', q5a], ['historical', 'M', q5b], ['synthetic', 'S3', q5c]], [['market', 'Market vs model'], ['dashboard', 'Probability dashboard']]],
@@ -512,6 +514,7 @@
       ['R', 'historical', 'Recession', RS.question, `${int(RS.n_oos)} quarters, ${int(RS.oos_events)} in recession`, (RS.oos_window || []).join(' to '), R.manifest],
       ['E', 'historical', 'Earnings beats', ES.question, `${int(ES.n_test)} forecasts, ${int(ES.test_quarters)} quarters`, (ES.test_window || []).join(' to '), E.manifest],
       ['M', 'historical', 'Macro markets', MS.question, `${int(MS.test_markets)} markets, ${int(MS.test_releases)} releases`, MS.test_window_start ? 'from ' + MS.test_window_start : '–', M.manifest],
+      ...(VS.pairs ? [['V', 'historical', 'Kalshi vs Polymarket', VS.question, `${int(VS.pairs)} pairs, ${int(VS.releases)} release dates`, `${VS.period_first} to ${VS.period_last}`, V.manifest || null]] : []),
       ['I', 'descriptive', 'Information in prices', 'Log-loss skill of Kalshi prices over a base rate, by domain and time to close', `${int(sumI)} markets, ${nDom} domains`, 'later half of each domain', I.manifest || null],
       ['S1', 'synthetic', 'Correlated sources', 'Aggregator regret as source correlation, count and training size vary', `${s1.length} settings`, 'simulation', SY.manifest || null],
       ['S2', 'synthetic', 'Short histories', 'Raw, pooled and empirical-Bayes base rates', `${(SY.s2 || []).length} settings`, 'simulation', SY.manifest || null],
