@@ -387,14 +387,17 @@ def ledger_compare() -> pd.DataFrame:
     lg = ledger_matches(ev, groups)
     if not len(lg):
         return pd.DataFrame()
-    lg = lg[lg["match"].notna()]
     prices = load_prices()
     rows = []
     for r in lg.to_dict("records"):
+        if r["match"] is None or (isinstance(r["match"], float) and np.isnan(r["match"])):
+            rows.append({"seq": r["seq"], "ticker": r["ticker"], "match": None, "reason": r["reason"],
+                         "pm_event_id": None, "pm_title": None, "union": None, "poly_status": "no match"})
+            continue
         labels = json.loads(r["union"])
         pp = poly_prob(groups[r["pm_event_id"]], labels, int(pd.Timestamp(r["T"]).timestamp()), prices)
-        rows.append({"seq": r["seq"], "ticker": r["ticker"], "match": r["match"], "pm_event_id": r["pm_event_id"],
-                     "pm_title": r["pm_title"], "union": labels, **pp})
+        rows.append({"seq": r["seq"], "ticker": r["ticker"], "match": r["match"], "reason": r["reason"],
+                     "pm_event_id": r["pm_event_id"], "pm_title": r["pm_title"], "union": labels, **pp})
     return pd.DataFrame(rows)
 
 
@@ -404,7 +407,7 @@ def write_ledger_compare() -> pd.DataFrame:
     out = RESULTS / "venues"
     out.mkdir(parents=True, exist_ok=True)
     if len(lc):
-        lc = lc.assign(union=lc["union"].map(json.dumps))
+        lc = lc.assign(union=lc["union"].map(lambda u: json.dumps(u) if isinstance(u, list) else None))
     lc.to_csv(out / "ledger_polymarket.csv", index=False)
     return lc
 
@@ -437,7 +440,8 @@ def main(argv=None):
         return
     if a.ledger:
         lc = write_ledger_compare()
-        print(json.dumps({"ledger_forecasts_matched": len(lc),
+        print(json.dumps({"ledger_forecasts": len(lc),
+                          "matched": int(lc["match"].notna().sum()) if len(lc) else 0,
                           "priced": int((lc["poly_status"] == "ok").sum()) if len(lc) else 0}))
         return
     r = run()
