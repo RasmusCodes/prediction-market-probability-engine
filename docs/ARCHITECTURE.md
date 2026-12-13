@@ -1,16 +1,16 @@
 # Architecture
 
 ```
-               public data (Kalshi, Fed, BLS, NBER, SPF)      licensed data (I/B/E/S, local only)
+       public data (Kalshi, Polymarket, Fed, BLS, NBER, SPF)  licensed data (I/B/E/S, local only)
                                   |                                      |
                          pmpe.data (provenance: URL, time, SHA-256)  pmpe.data.ibes (PMPE_IBES_DIR)
                                   |                                      |
-   pmpe.core  (from-scratch maths) +--> pmpe.research  (pre-registered studies R, E, M, I, S)
+   pmpe.core  (from-scratch maths) +--> pmpe.research  (pre-registered studies R, E, M, V, I, S)
    probability, bayes, scoring,    |        walk-forward source maps -> out-of-fold aggregation -> scores, tests,
    calibration, information,       |        manifests  -> results/<study>/
    aggregation, bayesnet, markov,  |
    montecarlo, sizing, special,    +--> pmpe.markets  (contracts & fees, implied probabilities, model vs market,
-   stats                           |        read-only Kalshi client)
+   stats                           |        read-only Kalshi and Polymarket clients)
                                    +--> pmpe.ledger   (append-only hash chain)  <-- pmpe.live (forecast / resolve)
                                    +--> pmpe.export   (web bundle, platform metadata) --> web/, project.json, rts.yaml
                                    +--> pmpe.api      (FastAPI)       pmpe.cli (`pmpe ...`)
@@ -47,12 +47,13 @@
 | `core/montecarlo.py` | estimators with standard errors, antithetic, control variates, importance sampling, Gaussian copula, P&L distributions |
 | `core/sizing.py` | Kelly with fees, fractional Kelly, risk limits, book walking, correlated portfolio Kelly |
 | `core/stats.py` | IRLS logistic regression (ridge, offsets), cluster-robust covariance, Newey-West, Diebold-Mariano, bootstraps, Holm, Wilson |
-| `markets/contracts.py` | Kalshi and proportional fee models, settlement rules with rounding, contracts |
+| `markets/contracts.py` | Kalshi, Polymarket and proportional fee models, settlement rules with rounding, contracts |
 | `markets/implied.py` | quotes, mid, microprice, no-trade band, de-vig (multiplicative, additive, power, Shin), market calibration |
 | `markets/compare.py` | model vs market: differences, EV after fees, breakevens, P(edge > 0), constrained sizing, warnings |
 | `markets/kalshi.py` | read-only Kalshi client (rate limited, retries, both partitions) |
-| `data/` | provenance fetch, dataset registry, macro loaders, Kalshi collector and domain universe, I/B/E/S panel |
-| `research/` | `common` (source maps, out-of-fold aggregation, scores, DM tables, manifests), studies `recession`, `earnings`, `macro_markets`, `market_info`, `synthetic` |
+| `markets/polymarket.py` | read-only Polymarket client: Gamma events and settlement, data-api price history (full three-hour buckets only), bracket parsing, matching brackets to Kalshi propositions |
+| `data/` | provenance fetch, dataset registry, macro loaders, Kalshi and Polymarket collectors, domain universe, I/B/E/S panel |
+| `research/` | `common` (source maps, out-of-fold aggregation, scores, DM tables, manifests), studies `recession`, `earnings`, `macro_markets`, `venues`, `market_info`, `synthetic` |
 | `ledger/` | append-only hash-chained ledger: forecasts, resolutions, voids, notes; verify, score, anchor |
 | `live.py` | live forecasts for open Kalshi macro markets and their resolution |
 | `export/` | `web` (terminal data bundle), `platform` (project.json, rts.yaml, rts_experiments.json, qros manifests) |

@@ -21,7 +21,9 @@ def test_health_and_studies():
     r = client.get("/health")
     assert r.status_code == 200 and r.json()["status"] == "ok"
     studies = client.get("/studies").json()
-    assert {s["study"] for s in studies} == {"R", "E", "M", "I", "S"}
+    assert {s["study"] for s in studies} == {"R", "E", "M", "V", "I", "S"}
+    v = client.get("/studies/v").json()
+    assert v["summary"]["study"] == "V" and v["manifest"]["experiment_id"].startswith("V-")
 
 
 def test_aggregate_matches_the_library():

@@ -27,7 +27,9 @@ Ledger("ledger/forecasts.jsonl").verify()
 |---|---|
 | `pmpe collect kalshi [--domains macro,...] [--max-minutes N]` | settled Kalshi markets and candles into `data/kalshi/` |
 | `pmpe collect macro` | public macro files with provenance into `data/raw/` |
+| `pmpe collect polymarket [--events] [--prices] [--check-prices N]` | Polymarket macro events and settlements, and three-hour price history for the Kalshi markets they match, into `data/polymarket/` (read-only, no key); `--check-prices N` compares history with N live books |
 | `pmpe study recession\|earnings\|macro\|info\|synthetic [--validate]` | run a study, write `results/<study>/` |
+| `pmpe study venues [--dry-run \| --ledger]` | study V, Kalshi vs Polymarket on the same propositions, into `results/venues/`; `--dry-run` counts matches from metadata only, `--ledger` refreshes only the ledger comparison |
 | `pmpe live forecast [--series ...] [--max-days 7] [--dry-run]` | record forecasts for open Kalshi macro markets |
 | `pmpe live resolve \| verify \| anchor \| summary` | settle, check the chain, anchor the head hash, score |
 | `pmpe live daily [--push] [--log FILE]` | the scheduled job: resolve, record forecasts for markets 12-36 hours from close, verify, anchor, and (with `--push`) commit and push only the two ledger files |
@@ -42,7 +44,7 @@ Ledger("ledger/forecasts.jsonl").verify()
 |---|---|---|
 | `GET /health` | | status, package and model version |
 | `GET /studies` | | each study's experiment id, creation time and code commit |
-| `GET /studies/{R,E,M,I,S}` | | `summary.json` and `manifest.json` of the study |
+| `GET /studies/{R,E,M,V,I,S}` | | `summary.json` and `manifest.json` of the study |
 | `GET /ledger` | | all ledger records, verification, scores |
 | `GET /ledger/verify` | | `{ok, records, head, problems}` |
 | `POST /aggregate` | `{probabilities, prior, method: linear_pool\|log_pool\|naive_bayes\|dependence_adjusted\|extremized, covariance?, rho?, d?}` | combined probability, LLRs, weights and effective sources for the dependence-adjusted method |

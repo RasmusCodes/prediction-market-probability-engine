@@ -25,7 +25,8 @@ from ..research.macro_markets import payout_threshold
 
 REPO = Path(__file__).resolve().parents[3]
 RESULTS = REPO / "results"
-STUDIES = {"R": "recession", "E": "earnings", "M": "macro_markets", "I": "market_info", "S": "synthetic"}
+STUDIES = {"R": "recession", "E": "earnings", "M": "macro_markets", "V": "venues", "I": "market_info",
+           "S": "synthetic"}
 
 app = FastAPI(title="Prediction-market probability engine", version=__version__,
               description="Bayesian evidence aggregation, calibration tracking and model-versus-market comparison. "
