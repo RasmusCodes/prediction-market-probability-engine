@@ -2,7 +2,10 @@
 
     pmpe collect kalshi [--domains ...] [--max-minutes N]   settled Kalshi markets and price history (read-only)
     pmpe collect macro                                      public macro files with provenance records
+    pmpe collect polymarket [--events] [--prices] [--check-prices N]
+                                                            Polymarket macro events and prices (read-only)
     pmpe study recession|earnings|macro|info|synthetic [--validate] [--reps N]
+    pmpe study venues [--dry-run | --ledger]                Kalshi vs Polymarket on the same propositions
     pmpe live forecast|resolve|verify|anchor|summary [--series ...] [--max-days N] [--dry-run]
     pmpe export web|platform                                terminal data bundle / platform metadata
     pmpe serve [--port 8823]                                FastAPI service (needs the [api] extra)
@@ -28,8 +31,14 @@ def main(argv=None) -> int:
         elif what == "macro":
             from .data.sources import fetch_all
             print(json.dumps(fetch_all(), indent=1))
+        elif what == "polymarket":
+            from .data.polymarket_collect import main as collect_polymarket
+            collect_polymarket(rest[1:])
         else:
             raise SystemExit(f"unknown collect target {what}")
+    elif group == "study" and rest[:1] == ["venues"]:
+        from .research import venues
+        venues.main(rest[1:])
     elif group == "study":
         ap = argparse.ArgumentParser(prog="pmpe study")
         ap.add_argument("name", choices=["recession", "earnings", "macro", "info", "synthetic"])

@@ -4,7 +4,7 @@
  "name": "Prediction-market probability engine",
  "version": "1.0.0",
  "model_version": "pmpe-1.0.0",
- "updated_utc": "2026-12-03T12:04:29Z",
+ "updated_utc": "2026-12-13T07:03:43Z",
  "license": "MIT",
  "repository": "https://github.com/RasmusCodes/prediction-market-probability-engine",
  "homepage": "https://rasmuscodes.github.io/projects/probability-engine/",
@@ -16,8 +16,9 @@
  "trading": "none: market access is read-only and no order endpoints exist",
  "entry_points": {
   "cli": [
-   "pmpe collect kalshi|macro",
+   "pmpe collect kalshi|macro|polymarket",
    "pmpe study recession|earnings|macro|info|synthetic [--validate]",
+   "pmpe study venues [--dry-run|--ledger]",
    "pmpe live forecast|resolve|verify|anchor|summary",
    "pmpe export web|platform",
    "pmpe serve"
@@ -93,6 +94,11 @@
    "folder": "results/macro_markets"
   },
   {
+   "id": "V",
+   "kind": "historical one-time test (re-run once after an invalid first run)",
+   "folder": "results/venues"
+  },
+  {
    "id": "I",
    "kind": "descriptive",
    "folder": "results/market_info"
@@ -112,6 +118,7 @@
   "results/recession/qros-run.json",
   "results/earnings/qros-run.json",
   "results/macro_markets/qros-run.json",
+  "results/venues/qros-run.json",
   "results/market_info/qros-run.json",
   "results/synthetic/qros-run.json"
  ],
@@ -120,6 +127,11 @@
    "name": "Kalshi public market data",
    "url": "https://api.elections.kalshi.com/trade-api/v2",
    "redistributed": "aggregates only, plus the single quotes stored with ledger forecasts"
+  },
+  {
+   "name": "Polymarket public market data (Gamma API, data-api price history, CLOB book for checks)",
+   "url": "https://gamma-api.polymarket.com",
+   "redistributed": "aggregates only, plus one price per matched ledger forecast (results/venues/ledger_polymarket.csv, terminal bundle)"
   },
   {
    "name": "I/B/E/S (WRDS)",
@@ -158,7 +170,17 @@
  "preregistration": {
   "file": "docs/PREREGISTRATION.md",
   "commit": "aa789fc",
-  "pushed_utc": "2026-11-28T04:22:52Z"
+  "pushed_utc": "2026-11-28T04:22:52Z",
+  "addenda": [
+   {
+    "id": "V",
+    "commit": "ba75f16",
+    "corrections": [
+     "bca19f7",
+     "567d705"
+    ]
+   }
+  ]
  },
  "tags": [
   "bayesian",
@@ -166,6 +188,7 @@
   "calibration",
   "prediction-markets",
   "kalshi",
+  "polymarket",
   "kelly",
   "proper-scoring-rules",
   "bayesian-networks",

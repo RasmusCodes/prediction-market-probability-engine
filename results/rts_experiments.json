@@ -14,7 +14,7 @@
   "period": "1990Q1-2024Q4",
   "verdict": "not supported",
   "dataset": "public: NBER, SPF, NY Fed, FRED",
-  "logged": "2026-12-03T12:04:29Z"
+  "logged": "2026-12-13T07:03:43Z"
  },
  {
   "name": "R-H2 dependence_adjusted_bayes vs linear_pool (recession next quarter)",
@@ -31,7 +31,7 @@
   "period": "1990Q1-2024Q4",
   "verdict": "not supported",
   "dataset": "public: NBER, SPF, NY Fed, FRED",
-  "logged": "2026-12-03T12:04:29Z"
+  "logged": "2026-12-13T07:03:43Z"
  },
  {
   "name": "E-H1 dependence_adjusted_bayes vs linear_pool (EPS beat)",
@@ -48,7 +48,7 @@
   "period": "2012-01-01-2026-08-20",
   "verdict": "supported",
   "dataset": "licensed: I/B/E/S via WRDS",
-  "logged": "2026-12-03T12:04:29Z"
+  "logged": "2026-12-13T07:03:43Z"
  },
  {
   "name": "E-H2 dependence_adjusted_bayes vs naive_bayes (EPS beat)",
@@ -65,7 +65,7 @@
   "period": "2012-01-01-2026-08-20",
   "verdict": "supported",
   "dataset": "licensed: I/B/E/S via WRDS",
-  "logged": "2026-12-03T12:04:29Z"
+  "logged": "2026-12-13T07:03:43Z"
  },
  {
   "name": "E-H3 p_firm_eb vs p_firm_raw (EPS beat)",
@@ -82,7 +82,7 @@
   "period": "2012-01-01-2026-08-20",
   "verdict": "supported",
   "dataset": "licensed: I/B/E/S via WRDS",
-  "logged": "2026-12-03T12:04:29Z"
+  "logged": "2026-12-13T07:03:43Z"
  },
  {
   "name": "E-H4 prior_rolling vs prior_expanding (EPS beat)",
@@ -99,7 +99,7 @@
   "period": "2012-01-01-2026-08-20",
   "verdict": "supported",
   "dataset": "licensed: I/B/E/S via WRDS",
-  "logged": "2026-12-03T12:04:29Z"
+  "logged": "2026-12-13T07:03:43Z"
  },
  {
   "name": "M-H1 model adds information beyond the market (encompassing)",
@@ -115,7 +115,7 @@
   "period": "2024-07-01 onward",
   "verdict": "not supported",
   "dataset": "Kalshi public API",
-  "logged": "2026-12-03T12:04:29Z"
+  "logged": "2026-12-13T07:03:43Z"
  },
  {
   "name": "M-H2 market log loss differs from model log loss (two-sided)",
@@ -132,7 +132,7 @@
   "period": "2024-07-01 onward",
   "verdict": "supported",
   "dataset": "Kalshi public API",
-  "logged": "2026-12-03T12:04:29Z"
+  "logged": "2026-12-13T07:03:43Z"
  },
  {
   "name": "M-H3 2c rule earns positive mean P&L per contract after fees",
@@ -152,7 +152,56 @@
   "period": "2024-07-01 onward",
   "verdict": "not supported",
   "dataset": "Kalshi public API",
-  "logged": "2026-12-03T12:04:29Z"
+  "logged": "2026-12-13T07:03:43Z"
+ },
+ {
+  "name": "V-H1 Kalshi and Polymarket log losses differ (two-sided)",
+  "hypothesis": "V-H1",
+  "metrics": {
+   "mean_diff_kalshi_minus_polymarket": -0.00753019173376623,
+   "dm_stat": -0.6539364399771339,
+   "p_two_sided": 0.5162101768250431,
+   "p_holm": 1.0
+  },
+  "oos": true,
+  "costs": "n/a",
+  "result_kind": "historical_forecast_test",
+  "period": "2024-06-12 to 2026-09-16",
+  "verdict": "not supported",
+  "dataset": "Kalshi public API; Polymarket Gamma API and data-api",
+  "logged": "2026-12-13T07:03:43Z"
+ },
+ {
+  "name": "V-H2 Polymarket adds information beyond Kalshi (encompassing)",
+  "hypothesis": "V-H2",
+  "metrics": {
+   "t_polymarket": -0.15141693020467387,
+   "p_one_sided": 0.5598657404813447,
+   "p_holm": 1.0
+  },
+  "oos": true,
+  "costs": "n/a",
+  "result_kind": "historical_forecast_test",
+  "period": "2024-06-12 to 2026-09-16",
+  "verdict": "not supported",
+  "dataset": "Kalshi public API; Polymarket Gamma API and data-api",
+  "logged": "2026-12-13T07:03:43Z"
+ },
+ {
+  "name": "V-H3 Kalshi adds information beyond Polymarket (encompassing)",
+  "hypothesis": "V-H3",
+  "metrics": {
+   "t_kalshi": 2.5398402145601637,
+   "p_one_sided": 0.007156086647813965,
+   "p_holm": 0.021468259943441894
+  },
+  "oos": true,
+  "costs": "n/a",
+  "result_kind": "historical_forecast_test",
+  "period": "2024-06-12 to 2026-09-16",
+  "verdict": "supported",
+  "dataset": "Kalshi public API; Polymarket Gamma API and data-api",
+  "logged": "2026-12-13T07:03:43Z"
  },
  {
   "name": "I information in Kalshi prices by domain and horizon",
@@ -173,7 +222,7 @@
   "result_kind": "descriptive",
   "verdict": "descriptive",
   "dataset": "Kalshi public API",
-  "logged": "2026-12-03T12:04:29Z"
+  "logged": "2026-12-13T07:03:43Z"
  },
  {
   "name": "S1-S3 synthetic aggregation, shrinkage and edge-realisation studies",
@@ -205,6 +254,6 @@
   "result_kind": "synthetic",
   "verdict": "dependence adjustment matters once sources correlate",
   "dataset": "simulated",
-  "logged": "2026-12-03T12:04:29Z"
+  "logged": "2026-12-13T07:03:43Z"
  }
 ]

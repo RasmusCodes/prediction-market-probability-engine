@@ -63,6 +63,15 @@ def experiments() -> list[dict]:
                         "costs": "Kalshi taker fees, quoted spread" if h["id"] == "M-H3" else "n/a",
                         "result_kind": "historical_backtest" if h["id"] == "M-H3" else "historical_forecast_test",
                         "period": f"{m['test_window_start']} onward", "verdict": _v(h), "dataset": "Kalshi public API"})
+    v = _load(RES / "venues" / "summary.json")
+    if v:
+        for h in v["hypotheses"]:
+            met = {k: h[k] for k in ("mean_diff_kalshi_minus_polymarket", "dm_stat", "p_two_sided", "t_polymarket",
+                                     "t_kalshi", "p_one_sided", "p_holm") if k in h and isinstance(h[k], (int, float))}
+            out.append({"name": f"{h['id']} {h['claim']}", "hypothesis": h["id"], "metrics": met, "oos": True,
+                        "costs": "n/a", "result_kind": "historical_forecast_test",
+                        "period": f"{v['period_first']} to {v['period_last']}", "verdict": _v(h),
+                        "dataset": "Kalshi public API; Polymarket Gamma API and data-api"})
     i = _load(RES / "market_info" / "summary.json")
     if i:
         out.append({"name": "I information in Kalshi prices by domain and horizon", "hypothesis": None,
@@ -84,8 +93,9 @@ def write_rts(stamp: str) -> None:
              'name: "Prediction-market probability engine"', 'category: "quant_trading"',
              'summary: "Bayesian evidence aggregation without double counting, calibration tracking and '
              'model-versus-market comparison after fees; pre-registered studies on recessions, I/B/E/S earnings '
-             'beats and Kalshi macro markets, plus a hash-chained live forecast ledger."',
-             'data_sources: ["Kalshi public API", "NBER", "Philadelphia Fed SPF", '
+             'beats and Kalshi macro markets, a Kalshi-versus-Polymarket comparison on the same propositions, plus a '
+             'hash-chained live forecast ledger."',
+             'data_sources: ["Kalshi public API", "Polymarket public API (Gamma, data-api)", "NBER", "Philadelphia Fed SPF", '
              '"NY Fed yield curve", "FRED", "BLS", "Cleveland Fed nowcasts", "Atlanta Fed GDPNow", "I/B/E/S (WRDS, local)"]',
              'outputs: ["results/rts_experiments.json", "results/*/summary.json", "results/*/qros-run.json", '
              '"ledger/forecasts.jsonl", "web/data/terminal_data.json"]']
@@ -97,6 +107,7 @@ def write_rts(stamp: str) -> None:
 QROS = {"recession": ("R", "pmpe.research.recession", "recession-aggregation"),
         "earnings": ("E", "pmpe.research.earnings", "earnings-aggregation"),
         "macro_markets": ("M", "pmpe.research.macro_markets", "kalshi-macro"),
+        "venues": ("V", "pmpe.research.venues", "kalshi-polymarket-venues"),
         "market_info": ("I", "pmpe.research.market_info", "kalshi-information"),
         "synthetic": ("S", "pmpe.research.synthetic", "synthetic-aggregation")}
 
@@ -118,8 +129,9 @@ def write_qros() -> list[str]:
         q = {"schema": "qros.run-manifest/1", "project": "prediction-market-probability-engine",
              "experiment": {"name": f"study {sid}: {folder.replace('_', ' ')}", "family": family,
                             "model_version": MODEL_VERSION,
-                            "notes": f"pre-registered in docs/PREREGISTRATION.md (commit aa789fc); manifest "
-                                     f"{man['experiment_id']}",
+                            "notes": f"pre-registered in "
+                                     f"{man.get('preregistration') if sid == 'V' else 'docs/PREREGISTRATION.md (commit aa789fc)'}"
+                                     f"; manifest {man['experiment_id']}",
                             "tags": ["probability", "aggregation", "calibration", "prediction-markets"]},
              "code": {"repo": REPO_URL, "language": "python", "commit": man["code"].get("git_commit"),
                       "dirty": bool(man["code"].get("git_dirty_src")), "source_sha256": man["code"]["source_sha256"],
@@ -142,7 +154,8 @@ def write_project(stamp: str, qros_files: list[str]) -> None:
                        "explicit risk limits, and tracks calibration in a tamper-evident forecast ledger.",
         "trading": "none: market access is read-only and no order endpoints exist",
         "entry_points": {
-            "cli": ["pmpe collect kalshi|macro", "pmpe study recession|earnings|macro|info|synthetic [--validate]",
+            "cli": ["pmpe collect kalshi|macro|polymarket", "pmpe study recession|earnings|macro|info|synthetic [--validate]",
+                    "pmpe study venues [--dry-run|--ledger]",
                     "pmpe live forecast|resolve|verify|anchor|summary", "pmpe export web|platform", "pmpe serve"],
             "python": ["pmpe.core.*", "pmpe.markets.*", "pmpe.ledger.Ledger", "pmpe.research.*"],
             "http": {"default_port": 8823, "docs": "docs/API.md",
@@ -161,6 +174,8 @@ def write_project(stamp: str, qros_files: list[str]) -> None:
         "studies": [{"id": "R", "kind": "historical one-time test", "folder": "results/recession"},
                     {"id": "E", "kind": "historical one-time test", "folder": "results/earnings"},
                     {"id": "M", "kind": "historical one-time test", "folder": "results/macro_markets"},
+                    {"id": "V", "kind": "historical one-time test (re-run once after an invalid first run)",
+                     "folder": "results/venues"},
                     {"id": "I", "kind": "descriptive", "folder": "results/market_info"},
                     {"id": "S", "kind": "synthetic", "folder": "results/synthetic"},
                     {"id": "ledger", "kind": "live", "path": "ledger/forecasts.jsonl"}],
@@ -168,6 +183,10 @@ def write_project(stamp: str, qros_files: list[str]) -> None:
         "data_sources": [
             {"name": "Kalshi public market data", "url": "https://api.elections.kalshi.com/trade-api/v2",
              "redistributed": "aggregates only, plus the single quotes stored with ledger forecasts"},
+            {"name": "Polymarket public market data (Gamma API, data-api price history, CLOB book for checks)",
+             "url": "https://gamma-api.polymarket.com",
+             "redistributed": "aggregates only, plus one price per matched ledger forecast "
+                                             "(results/venues/ledger_polymarket.csv, terminal bundle)"},
             {"name": "I/B/E/S (WRDS)", "redistributed": "aggregates only (licensed)"},
             {"name": "NBER business cycle dates", "url": "https://data.nber.org/data/cycles/business_cycle_dates.json",
              "redistributed": "derived quarterly panel"},
@@ -177,8 +196,9 @@ def write_project(stamp: str, qros_files: list[str]) -> None:
             {"name": "Cleveland Fed inflation nowcasts", "redistributed": "no"},
             {"name": "Atlanta Fed GDPNow", "redistributed": "no"},
             {"name": "BLS public API", "redistributed": "no"}],
-        "preregistration": {"file": "docs/PREREGISTRATION.md", "commit": "aa789fc", "pushed_utc": "2026-11-28T04:22:52Z"},
-        "tags": ["bayesian", "forecast-aggregation", "calibration", "prediction-markets", "kalshi", "kelly",
+        "preregistration": {"file": "docs/PREREGISTRATION.md", "commit": "aa789fc", "pushed_utc": "2026-11-28T04:22:52Z",
+                            "addenda": [{"id": "V", "commit": "ba75f16", "corrections": ["bca19f7", "567d705"]}]},
+        "tags": ["bayesian", "forecast-aggregation", "calibration", "prediction-markets", "kalshi", "polymarket", "kelly",
                  "proper-scoring-rules", "bayesian-networks", "markov-chains", "monte-carlo"],
     }
     (REPO / "project.json").write_text(json.dumps(proj, indent=1), encoding="utf-8")

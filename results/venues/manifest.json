@@ -1,0 +1,48 @@
+{
+ "schema": "pmpe.experiment-manifest/1",
+ "experiment_id": "V-2026-12-13-1a4bc98f",
+ "study": "V",
+ "created_utc": "2026-12-13T03:15:24Z",
+ "model_version": "pmpe-1.0.0",
+ "code": {
+  "source_sha256": "566edbdd5e77d686e09b4304e01a4d28ac07c97bdd63c2348edf4f78d6d02f6a",
+  "git_commit": "7bff58a822dd612e78eeca7643141fe7b9ceaeaf",
+  "git_dirty_src": true
+ },
+ "params": {
+  "hours_before_close": 24,
+  "max_quote_age_h": 72,
+  "bracket_sum_band": [
+   0.9,
+   1.1
+  ],
+  "clip": 0.001,
+  "dm_lags": 2,
+  "near_match_families": [
+   "payrolls"
+  ],
+  "cluster": "Kalshi close date (UTC)"
+ },
+ "data_inputs": {
+  "polymarket/events.parquet": "d1b1c5487dbd4caa06fd1ca1fa7ae587fb4a5ec68256c5cf4502eef9ebf20d42",
+  "polymarket/brackets.parquet": "9b279f32541fe52bdca83a9e18bfb110513badf351a7807f1b4ae018c6817a6b",
+  "polymarket/prices.parquet": "ea8471c8418b8030920e10c253f88dfa7bd984e07e440c26ce8850b1d12a7eb0",
+  "kalshi/markets/KXCPI.parquet": "61a2525c2ef946aef08a92bf050f07c9f6eb204e8f0b1e3594ed261bf8493ffe",
+  "kalshi/markets/KXCPICORE.parquet": "c1d231f0ca7a4cc50cf0fa424b7f4a9807f931c6700fbb432c005873efe32db1",
+  "kalshi/markets/KXCPIYOY.parquet": "2d326699d03096ad29cfed364edf009aae62d472a3447a56d336cccc24e62327",
+  "kalshi/markets/KXCPICOREYOY.parquet": "1c17616a939589b95574aa38661654838c90a4038aa2e721716de197e19b0bba",
+  "kalshi/markets/KXGDP.parquet": "c2ff945ee919a4f0292cedb02bbf5e3f54dfa40ea26d268c13565b8003c8d7fb",
+  "kalshi/markets/KXPAYROLLS.parquet": "ea61196896a0f9204989d7bfb124b21f6970480f1b366f506651bdd53f7640ca",
+  "kalshi/markets/KXU3.parquet": "05abdda8590c598e8157b825c8dba776920d164b093078fd4075b3ca178cb3b3",
+  "kalshi/markets/KXFEDDECISION.parquet": "8ed8a7b650ea661d0c70cc1dcd1b361ee7e7e14f9b8c953978da58dbb4a845bc",
+  "kalshi/candles/KXCPI_h.parquet": "ff119b6c19b5ad815d83ffee18f182fb0c0d54056b48c83596c24900e97b01d3",
+  "kalshi/candles/KXCPICORE_h.parquet": "e029c47bda49f10391064168ae2722f2d2b12c2462b5518dca5fbbe5e8b3e329",
+  "kalshi/candles/KXCPIYOY_h.parquet": "c1b2bfc9ad29b01a04937077b9be1af708fe6a731a9af57586484157a933972c",
+  "kalshi/candles/KXCPICOREYOY_h.parquet": "521d7187c4476800b2f53022690d1fe671079b9de1f71505eb408f67619678a6",
+  "kalshi/candles/KXGDP_h.parquet": "fc48da71bd2f67c7bba8df6a69d24c77417e0b5549ba9a81c4f2dd82f9db78e2",
+  "kalshi/candles/KXPAYROLLS_h.parquet": "6a2eaaa4b2b85e98ed5d91dcf3b0486ffe0e14456c047f0675e110754a5299e3",
+  "kalshi/candles/KXU3_h.parquet": "a2a76d387b6e7a37940dd35137edb663a6a8cfedfba55f760095a6ceeb25cad1",
+  "kalshi/candles/KXFEDDECISION_h.parquet": "a1ca13d3156ffa46b203738fea185866f89e62c55c4e3af9ff1e6cb1c5239237"
+ },
+ "preregistration": "docs/PREREGISTRATION.md, Addendum V (commit ba75f16)"
+}

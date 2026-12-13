@@ -1,0 +1,91 @@
+seq,ticker,match,reason,pm_event_id,pm_title,union,poly_status,p_poly,p_poly_raw,bracket_sum,poly_age_h
+0,KXPAYROLLS-26NOV-T200000,,straddle,,,,no match,,,,
+1,KXPAYROLLS-26NOV-T175000,,straddle,,,,no match,,,,
+2,KXPAYROLLS-26NOV-T150000,edge1,edge1,1357781,How many jobs added in November?,"[""150k+""]",ok,0.22900763358778625,0.24,1.048,5.700277777777778
+3,KXPAYROLLS-26NOV-T-100000,,straddle,,,,no match,,,,
+4,KXPAYROLLS-26NOV-T-75000,,straddle,,,,no match,,,,
+5,KXPAYROLLS-26NOV-T-50000,,straddle,,,,no match,,,,
+6,KXPAYROLLS-26NOV-T90000,,straddle,,,,no match,,,,
+7,KXPAYROLLS-26NOV-T80000,,straddle,,,,no match,,,,
+8,KXPAYROLLS-26NOV-T70000,,straddle,,,,no match,,,,
+9,KXPAYROLLS-26NOV-T60000,,straddle,,,,no match,,,,
+10,KXPAYROLLS-26NOV-T50000,edge1,edge1,1357781,How many jobs added in November?,"[""50k to 75k"", ""75k to 100k"", ""100k to 125k"", ""125k to 150k"", ""150k+""]",ok,0.8349236641221374,0.875,1.048,5.700833333333334
+11,KXPAYROLLS-26NOV-T40000,,straddle,,,,no match,,,,
+12,KXPAYROLLS-26NOV-T30000,,straddle,,,,no match,,,,
+13,KXPAYROLLS-26NOV-T-25000,,straddle,,,,no match,,,,
+14,KXPAYROLLS-26NOV-T20000,,straddle,,,,no match,,,,
+15,KXPAYROLLS-26NOV-T125000,edge1,edge1,1357781,How many jobs added in November?,"[""125k to 150k"", ""150k+""]",ok,0.37690839694656486,0.395,1.048,5.701388888888889
+16,KXPAYROLLS-26NOV-T100000,edge1,edge1,1357781,How many jobs added in November?,"[""100k to 125k"", ""125k to 150k"", ""150k+""]",ok,0.5248091603053435,0.55,1.048,5.701388888888889
+17,KXPAYROLLS-26NOV-T10000,,straddle,,,,no match,,,,
+18,KXPAYROLLS-26NOV-T0,,straddle,,,,no match,,,,
+19,KXU3-26NOV-T5.0,,straddle,,,,no match,,,,
+20,KXU3-26NOV-T4.9,,straddle,,,,no match,,,,
+21,KXU3-26NOV-T4.8,,straddle,,,,no match,,,,
+22,KXU3-26NOV-T4.7,,straddle,,,,no match,,,,
+23,KXU3-26NOV-T4.6,,edge1,,,,no match,,,,
+24,KXU3-26NOV-T4.5,exact,exact,1357780,November Unemployment Rate,"[""\u22654.6%""]",ok,0.0014785608674223758,0.0015,1.0145,5.701944444444444
+25,KXU3-26NOV-T4.4,exact,exact,1357780,November Unemployment Rate,"[""4.5%"", ""\u22654.6%""]",ok,0.0029571217348447515,0.003,1.0145,5.701944444444444
+26,KXU3-26NOV-T4.3,exact,exact,1357780,November Unemployment Rate,"[""4.4%"", ""4.5%"", ""\u22654.6%""]",ok,0.01133563331690488,0.0115,1.0145,5.701944444444444
+27,KXU3-26NOV-T4.2,exact,exact,1357780,November Unemployment Rate,"[""4.3%"", ""4.4%"", ""4.5%"", ""\u22654.6%""]",ok,0.10004928536224741,0.10149999999999999,1.0145,5.701944444444444
+28,KXU3-26NOV-T4.1,exact,exact,1357780,November Unemployment Rate,"[""4.2%"", ""4.3%"", ""4.4%"", ""4.5%"", ""\u22654.6%""]",ok,0.40068999507146374,0.4065,1.0145,5.702222222222222
+29,KXU3-26NOV-T4.0,exact,exact,1357780,November Unemployment Rate,"[""4.1%"", ""4.2%"", ""4.3%"", ""4.4%"", ""4.5%"", ""\u22654.6%""]",ok,0.735830458353869,0.7465,1.0145,5.702222222222222
+30,KXU3-26NOV-T3.9,exact,exact,1357780,November Unemployment Rate,"[""4.0%"", ""4.1%"", ""4.2%"", ""4.3%"", ""4.4%"", ""4.5%"", ""\u22654.6%""]",ok,0.9428289797930015,0.9565,1.0145,5.702222222222222
+31,KXU3-26NOV-T3.8,exact,exact,1357780,November Unemployment Rate,"[""3.9%"", ""4.0%"", ""4.1%"", ""4.2%"", ""4.3%"", ""4.4%"", ""4.5%"", ""\u22654.6%""]",ok,0.9886643666830953,1.0030000000000001,1.0145,5.702222222222222
+32,KXU3-26NOV-T3.7,,straddle,,,,no match,,,,
+66,KXCPI-26NOV-T-0.3,exact,exact,1375477,November Inflation US - Monthly,"[""-0.2%"", ""-0.1%"", ""0.0%"", ""0.1%"", ""0.2%"", ""0.3%"", ""0.4%"", ""0.5%"", ""\u22650.6%""]",ok,0.9327852998065764,0.9645,1.034,3.5052777777777777
+67,KXCPI-26NOV-T-0.2,exact,exact,1375477,November Inflation US - Monthly,"[""-0.1%"", ""0.0%"", ""0.1%"", ""0.2%"", ""0.3%"", ""0.4%"", ""0.5%"", ""\u22650.6%""]",ok,0.6668278529980658,0.6895,1.034,3.5052777777777777
+68,KXCPI-26NOV-T0.5,exact,exact,1375477,November Inflation US - Monthly,"[""\u22650.6%""]",ok,0.00048355899419729207,0.0005,1.034,3.5052777777777777
+69,KXCPI-26NOV-T0.4,exact,exact,1375477,November Inflation US - Monthly,"[""0.5%"", ""\u22650.6%""]",ok,0.0009671179883945841,0.001,1.034,3.5052777777777777
+70,KXCPI-26NOV-T0.3,exact,exact,1375477,November Inflation US - Monthly,"[""0.4%"", ""0.5%"", ""\u22650.6%""]",ok,0.0014506769825918763,0.0015,1.034,3.5052777777777777
+71,KXCPI-26NOV-T0.2,exact,exact,1375477,November Inflation US - Monthly,"[""0.3%"", ""0.4%"", ""0.5%"", ""\u22650.6%""]",ok,0.0038684719535783366,0.004,1.034,3.5052777777777777
+72,KXCPI-26NOV-T0.1,exact,exact,1375477,November Inflation US - Monthly,"[""0.2%"", ""0.3%"", ""0.4%"", ""0.5%"", ""\u22650.6%""]",ok,0.010638297872340425,0.011,1.034,3.5052777777777777
+73,KXCPI-26NOV-T-0.1,exact,exact,1375477,November Inflation US - Monthly,"[""0.0%"", ""0.1%"", ""0.2%"", ""0.3%"", ""0.4%"", ""0.5%"", ""\u22650.6%""]",ok,0.2122823984526112,0.2195,1.034,3.5052777777777777
+74,KXCPI-26NOV-T0.0,exact,exact,1375477,November Inflation US - Monthly,"[""0.1%"", ""0.2%"", ""0.3%"", ""0.4%"", ""0.5%"", ""\u22650.6%""]",ok,0.033365570599613155,0.0345,1.034,3.5052777777777777
+75,KXCPICORE-26NOV-T1.0,,straddle,,,,no match,,,,
+76,KXCPICORE-26NOV-T0.9,,straddle,,,,no match,,,,
+77,KXCPICORE-26NOV-T0.8,,straddle,,,,no match,,,,
+78,KXCPICORE-26NOV-T0.7,,edge1,,,,no match,,,,
+79,KXCPICORE-26NOV-T0.6,exact,exact,1366218,Core CPI MoM - November 2026,"[""0.7%+""]",ok,0.0009975062344139652,0.001,1.0025,3.5055555555555555
+80,KXCPICORE-26NOV-T0.5,exact,exact,1366218,Core CPI MoM - November 2026,"[""0.6%"", ""0.7%+""]",ok,0.006483790523690773,0.0065,1.0025,3.5055555555555555
+81,KXCPICORE-26NOV-T0.4,exact,exact,1366218,Core CPI MoM - November 2026,"[""0.5%"", ""0.6%"", ""0.7%+""]",ok,0.022443890274314215,0.0225,1.0025,3.5055555555555555
+82,KXCPICORE-26NOV-T0.3,exact,exact,1366218,Core CPI MoM - November 2026,"[""0.4%"", ""0.5%"", ""0.6%"", ""0.7%+""]",ok,0.047381546134663347,0.0475,1.0025,3.5055555555555555
+83,KXCPICORE-26NOV-T0.2,exact,exact,1366218,Core CPI MoM - November 2026,"[""0.3%"", ""0.4%"", ""0.5%"", ""0.6%"", ""0.7%+""]",ok,0.4164588528678304,0.4175,1.0025,3.5055555555555555
+84,KXCPICORE-26NOV-T0.1,exact,exact,1366218,Core CPI MoM - November 2026,"[""0.2%"", ""0.3%"", ""0.4%"", ""0.5%"", ""0.6%"", ""0.7%+""]",ok,0.8354114713216958,0.8375,1.0025,3.5055555555555555
+85,KXCPICORE-26NOV-T0.0,,straddle,,,,no match,,,,
+86,KXCPIYOY-26NOV-T5.0,,straddle,,,,no match,,,,
+87,KXCPIYOY-26NOV-T4.9,,straddle,,,,no match,,,,
+88,KXCPIYOY-26NOV-T4.8,,straddle,,,,no match,,,,
+89,KXCPIYOY-26NOV-T4.7,,straddle,,,,no match,,,,
+90,KXCPIYOY-26NOV-T4.6,,straddle,,,,no match,,,,
+91,KXCPIYOY-26NOV-T4.5,,straddle,,,,no match,,,,
+92,KXCPIYOY-26NOV-T4.4,,edge1,,,,no match,,,,
+93,KXCPIYOY-26NOV-T4.3,exact,exact,1376034,November Inflation US - Annual,"[""\u22654.4%""]",ok,0.0004987531172069826,0.0005,1.0025,3.5058333333333334
+94,KXCPIYOY-26NOV-T4.2,exact,exact,1376034,November Inflation US - Annual,"[""4.3%"", ""\u22654.4%""]",ok,0.0009975062344139652,0.001,1.0025,3.5058333333333334
+95,KXCPIYOY-26NOV-T4.1,exact,exact,1376034,November Inflation US - Annual,"[""4.2%"", ""4.3%"", ""\u22654.4%""]",ok,0.0014962593516209476,0.0015,1.0025,3.5058333333333334
+96,KXCPIYOY-26NOV-T4.0,exact,exact,1376034,November Inflation US - Annual,"[""4.1%"", ""4.2%"", ""4.3%"", ""\u22654.4%""]",ok,0.0019950124688279305,0.002,1.0025,3.5058333333333334
+97,KXCPIYOY-26NOV-T3.9,exact,exact,1376034,November Inflation US - Annual,"[""4.0%"", ""4.1%"", ""4.2%"", ""4.3%"", ""\u22654.4%""]",ok,0.004987531172069826,0.005,1.0025,3.5058333333333334
+98,KXCPIYOY-26NOV-T3.8,exact,exact,1376034,November Inflation US - Annual,"[""3.9%"", ""4.0%"", ""4.1%"", ""4.2%"", ""4.3%"", ""\u22654.4%""]",ok,0.01895261845386534,0.019,1.0025,3.5058333333333334
+99,KXCPIYOY-26NOV-T3.7,exact,exact,1376034,November Inflation US - Annual,"[""3.8%"", ""3.9%"", ""4.0%"", ""4.1%"", ""4.2%"", ""4.3%"", ""\u22654.4%""]",ok,0.17356608478802993,0.174,1.0025,3.5058333333333334
+100,KXCPIYOY-26NOV-T3.6,exact,exact,1376034,November Inflation US - Annual,"[""3.7%"", ""3.8%"", ""3.9%"", ""4.0%"", ""4.1%"", ""4.2%"", ""4.3%"", ""\u22654.4%""]",ok,0.6374064837905238,0.639,1.0025,3.5058333333333334
+101,KXCPIYOY-26NOV-T3.5,exact,exact,1376034,November Inflation US - Annual,"[""3.6%"", ""3.7%"", ""3.8%"", ""3.9%"", ""4.0%"", ""4.1%"", ""4.2%"", ""4.3%"", ""\u22654.4%""]",ok,0.9017456359102245,0.904,1.0025,3.5058333333333334
+102,KXCPIYOY-26NOV-T3.4,exact,exact,1376034,November Inflation US - Annual,"[""3.5%"", ""3.6%"", ""3.7%"", ""3.8%"", ""3.9%"", ""4.0%"", ""4.1%"", ""4.2%"", ""4.3%"", ""\u22654.4%""]",ok,0.9790523690773069,0.9815,1.0025,3.5058333333333334
+103,KXCPIYOY-26NOV-T3.3,exact,exact,1376034,November Inflation US - Annual,"[""3.4%"", ""3.5%"", ""3.6%"", ""3.7%"", ""3.8%"", ""3.9%"", ""4.0%"", ""4.1%"", ""4.2%"", ""4.3%"", ""\u22654.4%""]",ok,0.9925187032418953,0.995,1.0025,3.5058333333333334
+104,KXCPIYOY-26NOV-T3.2,,straddle,,,,no match,,,,
+105,KXCPIYOY-26NOV-T3.1,,straddle,,,,no match,,,,
+106,KXCPIYOY-26NOV-T3.0,,straddle,,,,no match,,,,
+107,KXCPICOREYOY-26NOV-T2.0,,straddle,,,,no match,,,,
+108,KXCPICOREYOY-26NOV-T3.5,,straddle,,,,no match,,,,
+109,KXCPICOREYOY-26NOV-T3.4,,straddle,,,,no match,,,,
+110,KXCPICOREYOY-26NOV-T3.3,,straddle,,,,no match,,,,
+111,KXCPICOREYOY-26NOV-T3.2,,edge1,,,,no match,,,,
+112,KXCPICOREYOY-26NOV-T3.1,exact,exact,1366219,Core CPI YoY - November 2026,"[""\u22653.2%""]",ok,0.0045271629778672025,0.0045,0.994,3.5058333333333334
+113,KXCPICOREYOY-26NOV-T3.0,exact,exact,1366219,Core CPI YoY - November 2026,"[""3.1%"", ""\u22653.2%""]",ok,0.019617706237424547,0.0195,0.994,3.5058333333333334
+114,KXCPICOREYOY-26NOV-T2.9,exact,exact,1366219,Core CPI YoY - November 2026,"[""3.0%"", ""3.1%"", ""\u22653.2%""]",ok,0.20573440643863178,0.2045,0.994,3.5058333333333334
+115,KXCPICOREYOY-26NOV-T2.8,exact,exact,1366219,Core CPI YoY - November 2026,"[""2.9%"", ""3.0%"", ""3.1%"", ""\u22653.2%""]",ok,0.6383299798792756,0.6345,0.994,3.5058333333333334
+116,KXCPICOREYOY-26NOV-T2.7,exact,exact,1366219,Core CPI YoY - November 2026,"[""2.8%"", ""2.9%"", ""3.0%"", ""3.1%"", ""\u22653.2%""]",ok,0.9451710261569417,0.9395,0.994,3.5058333333333334
+117,KXCPICOREYOY-26NOV-T2.6,exact,exact,1366219,Core CPI YoY - November 2026,"[""2.7%"", ""2.8%"", ""2.9%"", ""3.0%"", ""3.1%"", ""\u22653.2%""]",ok,0.9909456740442656,0.985,0.994,3.5058333333333334
+118,KXCPICOREYOY-26NOV-T2.5,exact,exact,1366219,Core CPI YoY - November 2026,"[""2.6%"", ""2.7%"", ""2.8%"", ""2.9%"", ""3.0%"", ""3.1%"", ""\u22653.2%""]",ok,0.9984909456740442,0.9924999999999999,0.994,3.5058333333333334
+119,KXCPICOREYOY-26NOV-T2.4,exact,exact,1366219,Core CPI YoY - November 2026,"[""2.5%"", ""2.6%"", ""2.7%"", ""2.8%"", ""2.9%"", ""3.0%"", ""3.1%"", ""\u22653.2%""]",ok,0.9989939637826962,0.993,0.994,3.5058333333333334
+120,KXCPICOREYOY-26NOV-T2.3,exact,exact,1366219,Core CPI YoY - November 2026,"[""2.4%"", ""2.5%"", ""2.6%"", ""2.7%"", ""2.8%"", ""2.9%"", ""3.0%"", ""3.1%"", ""\u22653.2%""]",ok,0.9994969818913481,0.9934999999999999,0.994,3.5058333333333334
+121,KXCPICOREYOY-26NOV-T2.2,,straddle,,,,no match,,,,
+122,KXCPICOREYOY-26NOV-T2.1,,straddle,,,,no match,,,,

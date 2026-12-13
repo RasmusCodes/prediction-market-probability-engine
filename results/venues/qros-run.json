@@ -1,0 +1,178 @@
+{
+ "schema": "qros.run-manifest/1",
+ "project": "prediction-market-probability-engine",
+ "experiment": {
+  "name": "study V: venues",
+  "family": "kalshi-polymarket-venues",
+  "model_version": "pmpe-1.0.0",
+  "notes": "pre-registered in docs/PREREGISTRATION.md, Addendum V (commit ba75f16); manifest V-2026-12-13-1a4bc98f",
+  "tags": [
+   "probability",
+   "aggregation",
+   "calibration",
+   "prediction-markets"
+  ]
+ },
+ "code": {
+  "repo": "https://github.com/RasmusCodes/prediction-market-probability-engine",
+  "language": "python",
+  "commit": "7bff58a822dd612e78eeca7643141fe7b9ceaeaf",
+  "dirty": true,
+  "source_sha256": "566edbdd5e77d686e09b4304e01a4d28ac07c97bdd63c2348edf4f78d6d02f6a",
+  "command": [
+   "python",
+   "-m",
+   "pmpe.research.venues"
+  ],
+  "cwd": "."
+ },
+ "params": {
+  "hours_before_close": 24,
+  "max_quote_age_h": 72,
+  "bracket_sum_band": [
+   0.9,
+   1.1
+  ],
+  "clip": 0.001,
+  "dm_lags": 2,
+  "near_match_families": [
+   "payrolls"
+  ],
+  "cluster": "Kalshi close date (UTC)"
+ },
+ "seed": null,
+ "data": [
+  {
+   "role": "input",
+   "dataset": "polymarket/events.parquet",
+   "sha256": "d1b1c5487dbd4caa06fd1ca1fa7ae587fb4a5ec68256c5cf4502eef9ebf20d42",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "polymarket/brackets.parquet",
+   "sha256": "9b279f32541fe52bdca83a9e18bfb110513badf351a7807f1b4ae018c6817a6b",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "polymarket/prices.parquet",
+   "sha256": "ea8471c8418b8030920e10c253f88dfa7bd984e07e440c26ce8850b1d12a7eb0",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "kalshi/markets/KXCPI.parquet",
+   "sha256": "61a2525c2ef946aef08a92bf050f07c9f6eb204e8f0b1e3594ed261bf8493ffe",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "kalshi/markets/KXCPICORE.parquet",
+   "sha256": "c1d231f0ca7a4cc50cf0fa424b7f4a9807f931c6700fbb432c005873efe32db1",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "kalshi/markets/KXCPIYOY.parquet",
+   "sha256": "2d326699d03096ad29cfed364edf009aae62d472a3447a56d336cccc24e62327",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "kalshi/markets/KXCPICOREYOY.parquet",
+   "sha256": "1c17616a939589b95574aa38661654838c90a4038aa2e721716de197e19b0bba",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "kalshi/markets/KXGDP.parquet",
+   "sha256": "c2ff945ee919a4f0292cedb02bbf5e3f54dfa40ea26d268c13565b8003c8d7fb",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "kalshi/markets/KXPAYROLLS.parquet",
+   "sha256": "ea61196896a0f9204989d7bfb124b21f6970480f1b366f506651bdd53f7640ca",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "kalshi/markets/KXU3.parquet",
+   "sha256": "05abdda8590c598e8157b825c8dba776920d164b093078fd4075b3ca178cb3b3",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "kalshi/markets/KXFEDDECISION.parquet",
+   "sha256": "8ed8a7b650ea661d0c70cc1dcd1b361ee7e7e14f9b8c953978da58dbb4a845bc",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "kalshi/candles/KXCPI_h.parquet",
+   "sha256": "ff119b6c19b5ad815d83ffee18f182fb0c0d54056b48c83596c24900e97b01d3",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "kalshi/candles/KXCPICORE_h.parquet",
+   "sha256": "e029c47bda49f10391064168ae2722f2d2b12c2462b5518dca5fbbe5e8b3e329",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "kalshi/candles/KXCPIYOY_h.parquet",
+   "sha256": "c1b2bfc9ad29b01a04937077b9be1af708fe6a731a9af57586484157a933972c",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "kalshi/candles/KXCPICOREYOY_h.parquet",
+   "sha256": "521d7187c4476800b2f53022690d1fe671079b9de1f71505eb408f67619678a6",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "kalshi/candles/KXGDP_h.parquet",
+   "sha256": "fc48da71bd2f67c7bba8df6a69d24c77417e0b5549ba9a81c4f2dd82f9db78e2",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "kalshi/candles/KXPAYROLLS_h.parquet",
+   "sha256": "6a2eaaa4b2b85e98ed5d91dcf3b0486ffe0e14456c047f0675e110754a5299e3",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "kalshi/candles/KXU3_h.parquet",
+   "sha256": "a2a76d387b6e7a37940dd35137edb663a6a8cfedfba55f760095a6ceeb25cad1",
+   "licensed": false
+  },
+  {
+   "role": "input",
+   "dataset": "kalshi/candles/KXFEDDECISION_h.parquet",
+   "sha256": "a1ca13d3156ffa46b203738fea185866f89e62c55c4e3af9ff1e6cb1c5239237",
+   "licensed": false
+  }
+ ],
+ "results": {
+  "metrics": {
+   "V-H1.mean_diff_kalshi_minus_polymarket": -0.00753019173376623,
+   "V-H1.dm_stat": -0.6539364399771339,
+   "V-H1.p_two_sided": 0.5162101768250431,
+   "V-H1.p_holm": 1.0,
+   "V-H2.t_polymarket": -0.15141693020467387,
+   "V-H2.p_one_sided": 0.5598657404813447,
+   "V-H2.p_holm": 1.0,
+   "V-H3.t_kalshi": 2.5398402145601637,
+   "V-H3.p_one_sided": 0.007156086647813965,
+   "V-H3.p_holm": 0.021468259943441894
+  },
+  "meta": {
+   "summary": "results/venues/summary.json"
+  }
+ },
+ "started_at": "2026-12-13T03:15:24Z"
+}

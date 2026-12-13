@@ -4,13 +4,15 @@ Raw data are **not** in the repository. They are rebuilt locally by the collecto
 every downloaded file is stored with a `.prov.json` record (URL, UTC retrieval time, HTTP status, bytes, SHA-256,
 terms note), and `data/raw/FETCH_LOG.jsonl` lists every download. Each study's `manifest.json` records the SHA-256 of
 every input it read. What the repository does contain: aggregated results, the recession panel built from public
-sources (`results/recession/`), and the live ledger (each forecast with the single market quote it was compared with).
+sources (`results/recession/`), and the live ledger (each forecast with the single market quote it was compared with;
+the terminal bundle adds Polymarket's price for the same proposition where one matches).
 
 ## Sources
 
 | Dataset | Source | Used for | How to get it | Redistributed here |
 |---|---|---|---|---|
 | Settled Kalshi markets and hourly/daily candles | Kalshi public API (`api.elections.kalshi.com/trade-api/v2`) | studies M and I, live ledger | `pmpe collect kalshi` (about 16,000 requests at 4/s; resumable per series) | aggregates only; ledger quotes |
+| Polymarket US-macro events (CPI, core CPI, payrolls, unemployment, GDP, FOMC) and price history | Gamma API (`gamma-api.polymarket.com/events?series_id=`), data-api (`data-api.polymarket.com/v2/prices-history`, three-hour buckets); CLOB `/book` and `/midpoint` for the price check only | study V, ledger comparison | `pmpe collect polymarket --events --prices` (read-only, no key; about 800 requests at 4/s; resumable) and `--check-prices 30` | aggregates only; one price per matched ledger forecast |
 | NBER business-cycle dates | `data.nber.org/data/cycles/business_cycle_dates.json` | study R target | `pmpe collect macro` | derived quarterly target |
 | SPF anxious index | Philadelphia Fed `anxious_index_chart.xlsx` | study R source | `pmpe collect macro` | derived panel |
 | SPF release dates | Philadelphia Fed `spf-release-dates.txt` | study R information set | `pmpe collect macro` | no |
@@ -59,6 +61,27 @@ Save them as `ibes_statsumu.parquet` and `ibes_actu.parquet`. Panel built for st
 * **BLS** reports `-` for months not collected (October 2025, government shutdown); those rows are skipped.
 * **I/B/E/S unadjusted data**: actuals and estimates can sit on different share bases around splits; extreme
   surprises (above ten times the larger of the dispersion, 2 cents or 10% of the consensus) are screened out.
+* **Polymarket price history moved.** The CLOB `/prices-history` endpoint answers HTTP 410 ("retired"); data-api
+  `/v2/prices-history` replaces it (ranges of at most 15 days, start inclusive, end exclusive). For settled markets it
+  keeps only three-hour and twelve-hour buckets; finer buckets exist for recent weeks.
+* **Polymarket's final observation is lookahead.** Every price-history response ends with a point whose
+  `resolution_seconds` is 0. For a settled market it carries the settlement price, stamped at the range's last bucket
+  boundary: 781 of 812 such points in study V's windows were exactly 0 or 1. Only full buckets are used. The first
+  study V run fell into this trap and is reported as invalid.
+* **What a Polymarket history point is.** Checked on open markets (2026-12-12; `data/polymarket/price_check.json`):
+  the newest full one-minute bucket equals the live bid-ask midpoint (27 of 27 books with spreads of 10 cents or less),
+  and a full three-hour bucket stamped t equals the one-minute price at t, not at the end of its bucket (601 of 601).
+* **Polymarket brackets are free text** (`≤-0.1%`, `0.6%+`, `<-150k`, `25k to 50k`, `1.0–1.5%`, `-1% - (-2%)`,
+  `50+ bps decrease`). The rules clause "exactly between two brackets resolves to the higher range bracket" decides
+  shared edges. Four early payroll events lack it and are dropped as ambiguous; 138 of 162 events partition the line.
+* **Polymarket titles name the reference month without a year.** The year comes from the title or the end date,
+  never the rules text: one 2024 payroll event's rules name 2025. Series also hold stray events (a 12-month CPI event in
+  the one-month series, annual GDP events in the quarterly one), so the measure is read from the title and rules.
+* **Polymarket settlement status.** Automatically resolved markets keep a `umaResolutionStatuses` history that stops
+  at "proposed"; the single `umaResolutionStatus` field says "resolved".
+* **Venues settle disrupted releases differently.** For the September 2025 jobs report (published 2025-11-20) and
+  October and November 2025 CPI, Kalshi's and Polymarket's settlements differ on the same proposition (9 of 281 study V
+  pairs).
 
 ## Rebuilding everything
 
@@ -68,6 +91,8 @@ pmpe collect kalshi                    # settled Kalshi markets + candles (resum
 pmpe study recession                   # results/recession
 PMPE_IBES_DIR=... pmpe study earnings  # results/earnings (needs your WRDS files)
 pmpe study macro                       # results/macro_markets
+pmpe collect polymarket --events --prices   # Polymarket macro events + price windows (resumable)
+pmpe study venues                      # results/venues (study V) + the ledger comparison
 pmpe study info                        # results/market_info
 pmpe study synthetic --reps 50         # results/synthetic (long: hours on 4 workers)
 pmpe export web && pmpe export platform

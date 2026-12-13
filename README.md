@@ -40,6 +40,7 @@ Nothing here trades. Market access is read-only, and no strategy tested showed a
 | R - recession next quarter | NBER, SPF, NY Fed, FRED; 1990-2024 (14 events) | Naive Bayes worst (log loss 0.497 vs 0.356 for the base rate); dependence adjustment recovers most of it (0.293) but does not beat the linear pool (0.266); the SPF survey alone is best (0.239). |
 | E - EPS beats the consensus | I/B/E/S, S&P 500 ever-members, 2012-2026 (41,814 announcements) | All four hypotheses supported: dependence-adjusted Bayes beats the linear pool (-0.023 nats, Holm p 8e-17) and naive Bayes (-0.002, p 0.002); shrinking firm histories helps; a rolling base rate beats an all-history one. |
 | M - Kalshi macro markets | 948 markets, 171 releases, 2024-2026 | The market beats a model built from the Cleveland Fed and Atlanta Fed nowcasts (0.409 vs 0.510) and the model adds nothing beyond the price (t 0.46). Trading its apparent edges lost 4.6 cents per contract after fees. |
+| V - Kalshi vs Polymarket | 281 matched propositions, 50 release dates, 2024-2026 | The two venues price CPI, unemployment, FOMC and payroll propositions alike (correlation 0.989; log loss 0.366 vs 0.377, difference not significant). Kalshi's significant extra information comes from 10 pairs whose settlement differed between the venues, nine of them releases disrupted by the 2025 shutdown; without them it vanishes (t 0.14). |
 | I - information in prices | Kalshi, five domains | Macro prices resolve most uncertainty a week before close (skill 0.32 to 0.36); corporate KPI markets learn late (0.17 to 0.35). |
 | S - simulations | known truth | Naive Bayes' excess loss climbs to 0.53 as sources correlate; dependence-adjusted Bayes stays within 0.006 of the truth and wins 58 of 96 settings; apparent edges overstate realised ones whenever a model is noisier than the market. |
 
@@ -82,9 +83,9 @@ of KL divergences (chapters 5 and 11); the exact five-term Brier decomposition (
 | Path | Contents |
 |---|---|
 | `src/pmpe/core/` | the mathematics (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)) |
-| `src/pmpe/markets/` | contracts, fees, implied probabilities, model vs market, read-only Kalshi client |
-| `src/pmpe/data/` | provenance-tracked downloads, macro loaders, Kalshi collector and domain universe, I/B/E/S panel |
-| `src/pmpe/research/` | the pre-registered studies R, E, M, I and S |
+| `src/pmpe/markets/` | contracts, fees, implied probabilities, model vs market, read-only Kalshi and Polymarket clients |
+| `src/pmpe/data/` | provenance-tracked downloads, macro loaders, Kalshi and Polymarket collectors, domain universe, I/B/E/S panel |
+| `src/pmpe/research/` | the pre-registered studies R, E, M, V, I and S |
 | `src/pmpe/ledger/`, `src/pmpe/live.py` | forecast ledger; live forecasts and resolution |
 | `src/pmpe/api/`, `src/pmpe/cli.py`, `src/pmpe/export/` | HTTP API, `pmpe` command, terminal bundle and platform metadata |
 | `web/` | `pmpe.js` engine, `terminal.js` interface, data bundle, parity tests |
@@ -96,7 +97,8 @@ of KL divergences (chapters 5 and 11); the exact five-term Brier decomposition (
 
 ## Data
 
-Raw data are not committed. Public sources are rebuilt with `pmpe collect macro` and `pmpe collect kalshi`; the
+Raw data are not committed. Public sources are rebuilt with `pmpe collect macro`, `pmpe collect kalshi` and
+`pmpe collect polymarket`; the
 I/B/E/S study needs your own WRDS extract in a folder named by `PMPE_IBES_DIR`. The repository holds only aggregated
 results, the recession panel built from public sources, and the live ledger (each forecast with the one quote it was
 compared with). Every download is stored with its URL, time and SHA-256, and every result manifest lists the hashes of

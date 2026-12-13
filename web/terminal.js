@@ -103,7 +103,7 @@
     p_market: 'Market price', p_model: 'Model', src_model: 'Nowcast source', src_base: 'Base-rate source',
   };
   const nm = (k) => NAMES[k] || String(k).replace(/_/g, ' ');
-  const MFAM = { core_mom: 'Core CPI m/m', core_yoy: 'Core CPI y/y', cpi_mom: 'CPI m/m', cpi_yoy: 'CPI y/y', gdp: 'GDP', payrolls: 'Payrolls', u3: 'Unemployment (U-3)' };
+  const MFAM = { core_mom: 'Core CPI m/m', core_yoy: 'Core CPI y/y', cpi_mom: 'CPI m/m', cpi_yoy: 'CPI y/y', gdp: 'GDP', payrolls: 'Payrolls', u3: 'Unemployment (U-3)', fed: 'FOMC decision', all: 'All families' };
   const FAMILY = { KXPAYROLLS: ['Nonfarm payrolls', 'Payroll change, thousands (strike)'], KXU3: ['Unemployment rate (U-3)', 'Unemployment rate, % (strike)'],
     KXCPI: ['CPI m/m', 'CPI m/m, % (strike)'], KXCPICORE: ['Core CPI m/m', 'Core CPI m/m, % (strike)'], KXGDP: ['GDP', 'GDP growth, % (strike)'] };
   const famOf = (r) => String(r.event_id || '').replace(/-T-?[\d.]+$/, '');
@@ -138,6 +138,9 @@
   const EH = ES.hypotheses || (E.tests || []).filter((t) => t.kind === 'preregistered');
   const MH = {};
   (MS.hypotheses || []).forEach((h) => { MH[h.id] = h; });
+  const V = D.venues || {}, VS = V.summary || {}, VH = {};
+  (VS.hypotheses || []).forEach((h) => { VH[h.id] = h; });
+  const VLED = new Map((V.ledger || []).map((r) => [Number(r.seq), r]));
   const scoreOf = (list, f) => (list || []).find((r) => r.forecast === f) || {};
   const sigH = (h) => isNum(h.p_holm) && h.p_holm < 0.05;
   const CHAIN = (function () {
@@ -367,7 +370,7 @@
   }
   const DL = {};
   const DS_STUDY = { scoresR: 'recession', testsR: 'recession', forecastsR: 'recession', scoresE: 'earnings', testsE: 'earnings', quarterE: 'earnings',
-    scoresM: 'macro', familyM: 'macro', infoI: 'info', balancedI: 'info', s1: 'synthetic', s2: 'synthetic', s3: 'synthetic' };
+    scoresM: 'macro', familyM: 'macro', scoresV: 'venues', familyV: 'venues', infoI: 'info', balancedI: 'info', s1: 'synthetic', s2: 'synthetic', s3: 'synthetic' };
   function provenance(id) { // what every download says about itself: run, code, model version, and for the ledger where it came from
     const m = get(D, (DS_STUDY[id] || '_') + '.manifest', null) || {};
     const p = { dataset: (DL[id] || {}).name || id, downloaded_utc: new Date().toISOString().slice(0, 19) + 'Z', model_version: D.model_version || '', bundle_generated_utc: D.generated_utc || '' };
@@ -1178,6 +1181,18 @@
           { x: c.r.mid, y: 0.08, yref: 'paper', xanchor: 'left', showarrow: false, text: ' mid', font: { size: 10, color: t.muted } }] },
     };
   }
+  function polyLine(rec) { // Polymarket's price for the same proposition at the record's time (study V matching; descriptive)
+    const v = VLED.get(Number(rec.seq));
+    if (!v) return '<br><span class="pe-muted">Polymarket: this record is newer than the exported comparison.</span>';
+    const why = { straddle: 'the strike falls inside a Polymarket bracket', 'no Polymarket event': 'Polymarket has no event for this release', edge1: 'the nearest brackets are one step off' };
+    if (!v.match) return `<br><span class="pe-muted">Polymarket: no set of brackets pays on exactly these values (${esc(why[v.reason] || v.reason || 'no event')}).</span>`;
+    let labels = v.union;
+    try { labels = JSON.parse(v.union).join(', '); } catch (e) { /* keep the raw text */ }
+    const near = v.match === 'edge1' ? ' (near-match: Polymarket also pays when the print equals the strike)' : '';
+    return v.poly_status === 'ok'
+      ? `<br>Polymarket, same proposition at the same time: <b>${pct(v.p_poly, 1)}</b> against the Kalshi mid of ${pct(get(rec, 'market.mid', NaN), 1)}: brackets ${esc(labels)} of “${esc(v.pm_title)}”${near}; oldest bracket price ${fx(v.poly_age_h, 1)} h old. Descriptive only.`
+      : `<br><span class="pe-muted">Polymarket: “${esc(v.pm_title)}” matches, but ${esc(v.poly_status)} at the record time.</span>`;
+  }
   function updateCalc() {
     const out = $('#pe-mk-out');
     if (!out) return;
@@ -1185,7 +1200,7 @@
     const rec = S.mk.from ? FC.find((r) => r.event_id === S.mk.from) : null;
     const recC = rec ? get(rec, 'extra.comparison', {}) || {} : null;
     $('#pe-mk-src').innerHTML = rec
-      ? `<b>Loaded from ledger record #${rec.seq}</b> <code>${esc(rec.event_id)}</code>, recorded ${esc(utc(rec.ts))}: ${esc(rec.question)}${S.mk.edited ? ' <span class="pe-pill">inputs edited</span>' : ''}<br>Recorded verdict: ${recC.verdict ? esc(recC.verdict) : '<span class="pe-muted">none</span>'}${(recC.warnings || []).length ? ` · warnings: ${esc(recC.warnings.join('; '))}` : ''}${MK.err ? '' : recC.verdict ? (MK.verdict === recC.verdict ? ' · <span class="pos">recomputed here: identical ✓</span>' : ' · <span class="pe-muted">recomputed here: differs (the recorder also used the displayed book size, which the ledger does not store)</span>') : ''}`
+      ? `<b>Loaded from ledger record #${rec.seq}</b> <code>${esc(rec.event_id)}</code>, recorded ${esc(utc(rec.ts))}: ${esc(rec.question)}${S.mk.edited ? ' <span class="pe-pill">inputs edited</span>' : ''}<br>Recorded verdict: ${recC.verdict ? esc(recC.verdict) : '<span class="pe-muted">none</span>'}${(recC.warnings || []).length ? ` · warnings: ${esc(recC.warnings.join('; '))}` : ''}${MK.err ? '' : recC.verdict ? (MK.verdict === recC.verdict ? ' · <span class="pos">recomputed here: identical ✓</span>' : ' · <span class="pe-muted">recomputed here: differs (the recorder also used the displayed book size, which the ledger does not store)</span>') : ''}${polyLine(rec)}`
       : 'Illustrative inputs. Pick a ledger market above, or click a row in the Probability dashboard. Risk-limit defaults match the engine (bankroll $1,000, quarter Kelly, 5% cap, 1¢ minimum edge).';
     if (MK.err) { out.innerHTML = `<p class="pe-error">${esc(MK.err)}</p>`; draw(chartById('pe-mk-chart')); return; }
     const c = MK, r = c.r, z = r.sizing || {};
@@ -1209,6 +1224,48 @@ ${caps ? `<div class="pe-table-wrap pe-narrow"><table class="pe-table"><thead><t
 ${c.warnings.length ? `<p class="pe-note">Warnings: ${esc(c.warnings.join('; '))}.</p>` : ''}`;
     const ch = chartById('pe-mk-chart');
     if (ch) draw(ch); else chart('market', $('#pe-mk-chart'), evSpec);
+  }
+  function venuesCard() { // study V: the same propositions priced on Kalshi and Polymarket 24 hours before close
+    if (!VS.hypotheses) return '';
+    const h1 = VH['V-H1'] || {}, h2 = VH['V-H2'] || {}, h3 = VH['V-H3'] || {};
+    const co = h2.coef_const_kalshi_polymarket || [], se = h2.se_cluster || [], d1 = h1.mean_diff_kalshi_minus_polymarket;
+    const rows = [
+      ['V-H1', h1.claim, `Kalshi − Polymarket log loss ${sgn(d1, 3)} nats (mean of ${int(h1.releases)} release-date averages), DM = ${fx(h1.dm_stat, 2)}`, h1.p_two_sided, 'two-sided', h1.p_holm, sigH(h1) ? (d1 < 0 ? 'supported: Kalshi better' : 'supported: Polymarket better') : 'not supported'],
+      ['V-H2', h2.claim, `Polymarket weight ${fx(co[2], 3)} (clustered SE ${fx(se[2], 3)}), t = ${fx(h2.t_polymarket, 2)}, ${int(h2.clusters)} release dates`, h2.p_one_sided, 'one-sided', h2.p_holm, sigH(h2) ? 'supported' : 'not supported'],
+      ['V-H3', h3.claim, `Kalshi weight ${fx(co[1], 3)} (clustered SE ${fx(se[1], 3)}), t = ${fx(h3.t_kalshi, 2)}`, h3.p_one_sided, 'one-sided', h3.p_holm, sigH(h3) ? 'supported, see the note below' : 'not supported']];
+    const st = get(VS, 'settlement.polymarket_status', {}) || {}, nd = get(VS, 'settlement.resolved_but_different_from_kalshi', NaN);
+    const ss = (get(VS, 'sensitivity.same_settlement_only', []) || []).find((x) => x.id === 'V-H3') || {};
+    return `
+<section class="pe-card">
+  ${head('Study V: Kalshi vs Polymarket on the same propositions', ['historical'], `<span class="pe-note">${int(VS.pairs)} pairs, ${int(VS.releases)} release dates, ${esc(VS.period_first || '')} to ${esc(VS.period_last || '')}; both venues priced ${int(get(V, 'manifest.params.hours_before_close', NaN))} hours before Kalshi's close</span>`)}
+  <p class="pe-note pe-card__note">A pair is a settled Kalshi market and the Polymarket brackets whose union pays on exactly the same published values (payrolls: also when the print equals the strike). Kalshi: mid of the last hourly quote. Polymarket: last three-hour midpoint of every bracket, union over all brackets. Scored against Kalshi's result. Pre-registered as Addendum V; the first run used a settled-price point by mistake and is reported as invalid. Midpoints are not executable prices, so nothing here is an arbitrage claim.</p>
+  <div class="pe-table-wrap"><table class="pe-table"><thead><tr><th class="txt">Hypothesis</th><th class="txt">Claim</th><th class="txt">Estimate</th><th>p</th><th>Holm p</th><th class="txt">Verdict</th></tr></thead><tbody>${rows.map(([id, claim, est, p, side, holm, v]) => `<tr><td class="txt"><b>${id}</b></td><td class="txt wrap">${esc(claim || '')}</td><td class="txt wrap">${est}</td><td title="${side}">${fmtP(p)}</td><td>${fmtP(holm)}</td><td class="txt">${esc(v)}</td></tr>`).join('')}</tbody></table></div>
+  <p class="pe-note">V-H3 rests on the ${int(nd)} pairs whose settlement differs between the venues, mostly releases disrupted by the autumn-2025 federal shutdown, where each venue applied its own fallback. Without them (pre-registered sensitivity, ${int(VS.pairs - nd)} pairs) Kalshi's weight has t = ${fx(ss.t_kalshi, 2)} (p ${fmtP(ss.p_one_sided)}). On ordinary releases the two venues carry the same information.</p>
+  <div class="pe-grid pe-grid--flush">
+    <div><h4 class="pe-h4">Log loss by family (lower is better)</h4><div class="pe-chart" id="pe-vfam-chart"></div></div>
+    <div><h4 class="pe-h4">Price gaps and scores by family</h4><div id="pe-vfam-table"></div>
+      <p class="pe-note">Polymarket's own settlement of the union: ${int(st.resolved)} whole, ${int(st.fractional || 0)} fractional; ${int(get(VS, 'settlement.resolved_but_different_from_kalshi', NaN))} whole settlements differ from Kalshi's result.</p></div>
+  </div>
+</section>`;
+  }
+  function mountVenues(el) {
+    const fam = (V.by_family || []).filter((f) => f.family !== 'all'), all = (V.by_family || []).filter((f) => f.family === 'all');
+    if (!$('#pe-vfam-chart', el)) return;
+    chart('market', $('#pe-vfam-chart', el), () => {
+      const t = theme(), y = fam.map((f) => MFAM[f.family] || f.family), cx = [], cy = [];
+      fam.forEach((f, i) => { cx.push(f.ll_kalshi, f.ll_polymarket, null); cy.push(y[i], y[i], null); });
+      return { data: [
+        { x: cx, y: cy, mode: 'lines', line: { color: t.ruleStrong, width: 2 }, hoverinfo: 'skip', showlegend: false },
+        { x: fam.map((f) => f.ll_kalshi), y, mode: 'markers', name: 'Kalshi', marker: { color: t.s[0], size: 10, line: { color: t.surface, width: 2 } }, hovertemplate: '%{y}: Kalshi %{x:.3f}<extra></extra>' },
+        { x: fam.map((f) => f.ll_polymarket), y, mode: 'markers', name: 'Polymarket', marker: { color: t.s[2], size: 10, line: { color: t.surface, width: 2 } }, hovertemplate: '%{y}: Polymarket %{x:.3f}<extra></extra>' }],
+      layout: { height: 300, xaxis: { title: 'log loss' }, yaxis: { type: 'category', autorange: 'reversed', showline: false, ticks: '' }, margin: { l: 120, r: 16, t: 30, b: 46 } } };
+    });
+    mountTable($('#pe-vfam-table', el), 'vfam', fam.concat(all).map((f) => Object.assign({ name: MFAM[f.family] || f.family, d: f.ll_polymarket - f.ll_kalshi, gap: f.mean_abs_gap * 100 }, f)), [
+      { key: 'name', label: 'Family', txt: true }, { key: 'pairs', label: 'Pairs' }, { key: 'releases', label: 'Releases' },
+      { key: 'gap', label: 'Mean |gap| (pp)', fmt: (x) => fx(x, 1) }, { key: 'll_kalshi', label: 'LL Kalshi', fmt: (x) => fx(x, 3) },
+      { key: 'll_polymarket', label: 'LL Polymarket', fmt: (x) => fx(x, 3) },
+      { key: 'd', label: 'Polymarket − Kalshi', fmt: (x) => sgn(x, 3), cls: (x) => (x > 0 ? 'neg' : x < 0 ? 'pos' : '') },
+      { key: 'brier_kalshi', label: 'Brier Kalshi', fmt: (x) => fx(x, 3) }, { key: 'brier_polymarket', label: 'Brier Polymarket', fmt: (x) => fx(x, 3) }]);
   }
   RENDER.market = function (el) {
     const h1 = MH['M-H1'] || {}, h2 = MH['M-H2'] || {}, h3 = MH['M-H3'] || {}, bs = h3.bootstrap || {};
@@ -1241,6 +1298,7 @@ ${c.warnings.length ? `<p class="pe-note">Warnings: ${esc(c.warnings.join('; '))
     <div><h4 class="pe-h4">Reliability: market vs model</h4><div class="pe-chart" id="pe-mrel-chart"></div></div>
   </div>
 </section>
+${venuesCard()}
 <section class="pe-card">
   ${head('S3: apparent vs realized edge as model noise grows', ['synthetic'])}
   <p class="pe-note pe-card__note">A model with noisy probabilities picks the markets where its error is largest, so its apparent edge overstates what it realizes (the winner's curse). Shrinking the model toward the market trades less and keeps more of the edge. EV in cents per contract, averaged over market noise and correlation settings.</p>
@@ -1274,6 +1332,7 @@ ${c.warnings.length ? `<p class="pe-note">Warnings: ${esc(c.warnings.join('; '))
       { key: 'd', label: 'Model − market', fmt: (x) => sgn(x, 3), cls: (x) => (x > 0 ? 'neg' : x < 0 ? 'pos' : '') },
       { key: 'brier_market', label: 'Brier market', fmt: (x) => fx(x, 3) }, { key: 'brier_model', label: 'Brier model', fmt: (x) => fx(x, 3) }]);
     chart('market', $('#pe-mrel-chart', el), () => { const t = theme(); return relSpec([{ name: 'Market price', color: t.s[0], rows: relRows(M.reliability, 'p_market') }, { name: 'Model', color: t.s[1], rows: relRows(M.reliability, 'p_model') }], { height: 320 }); });
+    mountVenues(el);
     const s3s = SS.s3 || [];
     chart('market', $('#pe-s3-chart', el), () => {
       const t = theme(), xs = uniq(s3s.map((r) => r.sigma_model)).sort((a, b) => a - b);
@@ -1550,6 +1609,7 @@ ${c.warnings.length ? `<p class="pe-note">Warnings: ${esc(c.warnings.join('; '))
   const DATASETS = [['scoresR', 'R scores', () => R.scores, 'pmpe_R_scores'], ['testsR', 'R tests', () => R.tests, 'pmpe_R_tests'], ['forecastsR', 'R forecasts', () => R.forecasts, 'pmpe_R_forecasts'],
     ['scoresE', 'E scores', () => E.scores, 'pmpe_E_scores'], ['testsE', 'E tests', () => E.tests, 'pmpe_E_tests'], ['quarterE', 'E by quarter', () => E.by_quarter, 'pmpe_E_by_quarter'],
     ['scoresM', 'M scores', () => M.scores, 'pmpe_M_scores'], ['familyM', 'M by family', () => M.by_family, 'pmpe_M_by_family'],
+    ['scoresV', 'V scores', () => V.scores, 'pmpe_V_scores'], ['familyV', 'V by family', () => V.by_family, 'pmpe_V_by_family'],
     ['infoI', 'I table', () => I.table, 'pmpe_I_table'], ['balancedI', 'I balanced', () => I.balanced, 'pmpe_I_balanced'],
     ['s1', 'S1', () => SY.s1, 'pmpe_S1'], ['s2', 'S2', () => SY.s2, 'pmpe_S2'], ['s3', 'S3', () => SY.s3, 'pmpe_S3'], ['ledger', 'Ledger records', () => LREC, 'pmpe_ledger_records']];
   RENDER.experiments = function (el) {
