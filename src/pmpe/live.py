@@ -14,7 +14,8 @@ Usage:
     python -m pmpe.live verify                                      check the hash chain
     python -m pmpe.live anchor                                      append the head hash to ledger/ANCHORS.md
     python -m pmpe.live daily [--push] [--log FILE]                 the scheduled job: resolve, forecast the next
-                                                                    ~36 hours, verify, anchor, commit + push ledger
+                                                                    ~36 hours, verify, anchor, commit + push ledger;
+                                                                    then refresh the Polymarket comparison
 """
 from __future__ import annotations
 
@@ -41,6 +42,8 @@ from .research.common import REPO
 LEDGER = REPO / "ledger" / "forecasts.jsonl"
 ANCHORS = REPO / "ledger" / "ANCHORS.md"
 LIVE_SERIES = ["KXCPI", "KXCPICORE", "KXCPIYOY", "KXCPICOREYOY", "KXPAYROLLS", "KXU3", "KXGDP"]
+POLY_CSV = "results/venues/ledger_polymarket.csv"
+GIT_ID = ["-c", "user.name=RasmusCodes", "-c", "user.email=95073323+RasmusCodes@users.noreply.github.com"]
 
 
 def _commit() -> str | None:
@@ -206,7 +209,8 @@ def daily(push: bool = False, max_days: float = 1.5, log=print) -> dict:
     Run once a day after 10:00 ET (Kalshi's macro markets expire at the first 10:00 ET after the release), so the
     day's settlements are in and the next morning's releases are about 24 hours away - the decision time study M
     calibrated the model for. With ``push``, commits ONLY ledger/forecasts.jsonl and ledger/ANCHORS.md (noreply
-    identity) and pushes them, so each day's state is dated by the public repository.
+    identity) and pushes them, so each day's state is dated by the public repository. Only then does it refresh the
+    descriptive Polymarket comparison (``_polymarket``), which can neither delay nor block the ledger.
     """
     out = {"started_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
     res = resolve()
@@ -229,14 +233,41 @@ def daily(push: bool = False, max_days: float = 1.5, log=print) -> dict:
             _git("add", "--", *files)
             msg = (f"Ledger {dt.date.today().isoformat()}: {len(recs)} forecasts, {len(res)} resolutions\n\n"
                    f"Head {out['anchor']['hash'][:16]} at seq {out['anchor']['seq']}; recorded by `pmpe live daily`.")
-            c = _git("-c", "user.name=RasmusCodes", "-c", "user.email=95073323+RasmusCodes@users.noreply.github.com",
-                     "commit", "-m", msg, "--", *files)
+            c = _git(*GIT_ID, "commit", "-m", msg, "--", *files)
             out["commit"] = (c.stdout or c.stderr).strip().splitlines()[:1]
             p = _git("push", "origin", "HEAD:main")
             out["push_ok"] = p.returncode == 0
             if p.returncode:
                 out["push_error"] = p.stderr.strip()[-300:]
-    log(json.dumps(out, default=str))
+    log(json.dumps(out, default=str))     # the ledger's trace first: it stands even if the step below is cut short
+    out["polymarket"] = _polymarket(push)
+    log(json.dumps({"started_utc": out["started_utc"], "polymarket": out["polymarket"]}, default=str))
+    return out
+
+
+def _polymarket(push: bool) -> dict:
+    """After the ledger is published: Polymarket's price for each ledger forecast's proposition (study V matching,
+    read-only public endpoints; descriptive), in results/venues/ledger_polymarket.csv. Commits and pushes only that
+    file, and only when it changed; any failure is reported and leaves the ledger untouched."""
+    try:
+        from .research.venues import refresh_ledger
+        out = refresh_ledger()
+    except Exception as e:  # e.g. an import failure: the ledger run is already complete
+        return {"error": f"{type(e).__name__}: {e}"[:300]}
+    if push and not out.get("error"):
+        st = _git("status", "--porcelain", "--", POLY_CSV)
+        if st.returncode == 0 and st.stdout.strip():
+            _git("add", "--", POLY_CSV)
+            s = out.get("status") or {}
+            msg = (f"Polymarket comparison {dt.date.today().isoformat()}: {s.get('ok', 0)} of {out.get('rows', 0)} "
+                   f"ledger forecasts priced, {s.get('pending', 0)} pending\n\n"
+                   "Descriptive (study V matching, read-only public data); written by `pmpe live daily`.")
+            c = _git(*GIT_ID, "commit", "-m", msg, "--", POLY_CSV)
+            out["commit"] = (c.stdout or c.stderr).strip().splitlines()[:1]
+            p = _git("push", "origin", "HEAD:main")
+            out["push_ok"] = p.returncode == 0
+            if p.returncode:
+                out["push_error"] = p.stderr.strip()[-300:]
     return out
 
 

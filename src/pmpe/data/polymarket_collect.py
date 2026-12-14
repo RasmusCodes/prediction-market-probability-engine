@@ -88,8 +88,10 @@ def collect_events(client: PolymarketClient) -> dict:
     return rec
 
 
-def collect_prices(client: PolymarketClient, windows: pd.DataFrame) -> dict:
-    """windows: rows (yes_token, T) with T in epoch seconds; fetches [T - 72 h, T] in three-hour buckets, once."""
+def collect_prices(client: PolymarketClient, windows: pd.DataFrame, deadline: float | None = None) -> dict:
+    """windows: rows (yes_token, T) with T in epoch seconds; fetches [T - 72 h, T] in three-hour buckets, once.
+    With ``deadline`` (epoch seconds) it stops starting new windows after that time and keeps what it has; the rest
+    is fetched by the next call."""
     out, paths = [], []
     pairs = windows[["yes_token", "T"]].dropna().drop_duplicates()
     have = set()
@@ -97,22 +99,28 @@ def collect_prices(client: PolymarketClient, windows: pd.DataFrame) -> dict:
     if pf.exists():
         old = pd.read_parquet(pf)
         out = old.to_dict("records")
-        have = set(zip(old["yes_token"], old["window_T"]))
+        have = set(zip(old["yes_token"].astype(str), old["window_T"].astype(int)))
+    fetched, stopped = 0, False
     for tok, T in pairs.itertuples(index=False):
-        T = int(T)
+        tok, T = str(tok), int(T)
         if (tok, T) in have:
             continue
-        pts, p = client.price_history(str(tok), T - HISTORY_LOOKBACK_H * 3600, T, BUCKET_S)
+        if deadline is not None and time.time() > deadline:
+            stopped = True
+            break
+        pts, p = client.price_history(tok, T - HISTORY_LOOKBACK_H * 3600, T, BUCKET_S)
         paths += p
         if not pts:
             out.append({"yes_token": tok, "window_T": T, "t": None, "p": None})
         for t, price in pts:
             out.append({"yes_token": tok, "window_T": T, "t": t, "p": price})
         have.add((tok, T))
-    df = pd.DataFrame(out)
-    df.to_parquet(pf, index=False)
-    rec = {"stage": "prices", "pairs": int(len(pairs)), "rows": int(len(df)), "requests": client.n_requests,
-           "pages_sha256": _sha(paths)}
+        fetched += 1
+    df = pd.DataFrame(out, columns=["yes_token", "window_T", "t", "p"])
+    if fetched or not pf.exists():
+        df.to_parquet(pf, index=False)
+    rec = {"stage": "prices", "pairs": int(len(pairs)), "fetched": fetched, "stopped_early": stopped,
+           "rows": int(len(df)), "requests": client.n_requests, "pages_sha256": _sha(paths)}
     _log(rec)
     return rec
 

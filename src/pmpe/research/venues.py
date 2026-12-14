@@ -9,19 +9,28 @@ the payout sets differ only when the first print is exactly K thousand). Other n
 
 Prices at the same decision time T = Kalshi close - 24 h:
     Kalshi      midpoint of the last hourly candle ending at or before T within 72 h, two-sided (study M's rule)
-    Polymarket  for every bracket of the event, the last CLOB price-history point at or before T within 72 h;
-                p = (sum over the union) / (sum over all brackets). The event-time is dropped when a bracket has no
-                price or the bracket sum lies outside [0.90, 1.10].
+    Polymarket  for every bracket of the event, the last full three-hour price-history point (data-api) at or
+                before T within 72 h; p = (sum over the union) / (sum over all brackets). The event-time is dropped
+                when a bracket has no price or the bracket sum lies outside [0.90, 1.10].
 Outcome: the Kalshi result. Polymarket's own settlement of the union is compared with it and used in a sensitivity.
 
-Run:  pmpe study venues            (python -m pmpe.research.venues [--dry-run])
+Ledger comparison (descriptive, not part of the test): the same matching and pricing for each live-ledger forecast at
+its recording time, in results/venues/ledger_polymarket.csv. The point used is the full bucket before the last
+three-hour boundary at or before that time (the response's final observation sits on that boundary and is dropped),
+so the price does not depend on when the window is downloaded. A forecast's window is downloaded once the forecast is
+LEDGER_MIN_AGE_H old, when that bucket has long been final; until then its row is "pending". `pmpe live daily`
+refreshes the file after publishing the ledger (refresh_ledger).
+
+Run:  pmpe study venues            (python -m pmpe.research.venues [--dry-run | --ledger])
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import os
 import subprocess
+import time
 
 import numpy as np
 import pandas as pd
@@ -42,6 +51,9 @@ NEAR_MATCH_FAMILIES = ("payrolls",)
 DM_LAGS = 2
 KALSHI_FAMILY = {s: v["family"] for s, v in mm.SERIES.items()} | {"KXFEDDECISION": "fed", "FEDDECISION": "fed"}
 LEDGER = REPO / "ledger" / "forecasts.jsonl"
+LEDGER_MIN_AGE_H = 6.0     # ledger forecasts younger than this stay "pending" (see the module docstring)
+LEDGER_COLS = ["seq", "ticker", "match", "reason", "pm_event_id", "pm_title", "union", "poly_status", "p_poly",
+               "p_poly_raw", "bracket_sum", "poly_age_h"]
 
 
 # ----------------------------------------------------------------------------------------------- Kalshi side
@@ -165,6 +177,15 @@ def load_prices() -> dict:
             for (tok, T), g in d.groupby(["yes_token", "window_T"])}
 
 
+def fetched_windows() -> set:
+    """(yes_token, window_T) pairs already downloaded, including windows that came back empty."""
+    pf = data_root() / "polymarket" / "prices.parquet"
+    if not pf.exists():
+        return set()
+    d = pd.read_parquet(pf, columns=["yes_token", "window_T"]).dropna()
+    return {(str(tok), int(T)) for tok, T in zip(d["yes_token"], d["window_T"])}
+
+
 def poly_prob(brackets: list[Bracket], union_labels: list[str], T: int, prices: dict) -> dict:
     """Normalised Polymarket probability of a union of brackets at T (see the module docstring)."""
     vals, ages = {}, []
@@ -226,14 +247,18 @@ def ledger_matches(ev: pd.DataFrame, groups: dict) -> pd.DataFrame:
     return match(k, ev, groups)
 
 
-def price_windows() -> pd.DataFrame:
+def price_windows(ledger_only: bool = False, now: float | None = None) -> pd.DataFrame:
     """(yes_token, T) pairs whose price histories study V and the ledger comparison need: every bracket of each
-    matched Polymarket event at each Kalshi decision time, and at each matched ledger forecast time."""
+    matched Polymarket event at each Kalshi decision time, and at each matched ledger forecast time once that
+    forecast is LEDGER_MIN_AGE_H old. ``ledger_only`` skips the study's windows (and the Kalshi data)."""
     ev, groups = load_polymarket()
-    mt = match(load_kalshi(), ev, groups)
     lg = ledger_matches(ev, groups)
+    if len(lg):
+        cut = pd.Timestamp((time.time() if now is None else now) - LEDGER_MIN_AGE_H * 3600, unit="s", tz="UTC")
+        lg = lg[pd.to_datetime(lg["T"], utc=True) <= cut]
+    frames = [lg] if ledger_only else [match(load_kalshi(), ev, groups), lg]
     rows = []
-    for d in (mt, lg):
+    for d in frames:
         if not len(d):
             continue
         d = d[d["match"].notna()].drop_duplicates(["pm_event_id", "T"])
@@ -381,35 +406,65 @@ def run(write: bool = True) -> dict:
     return {"summary": summary, "scores": scores, "by_family": by_family, "pairs": m}
 
 
-def ledger_compare() -> pd.DataFrame:
-    """Polymarket's price for each ledger forecast's proposition at the forecast time (for the terminal)."""
+def ledger_compare(now: float | None = None) -> pd.DataFrame:
+    """Polymarket's price for each ledger forecast's proposition at the forecast time (for the terminal). A matched
+    forecast stays "pending" until it is LEDGER_MIN_AGE_H old and every bracket's window has been downloaded."""
     ev, groups = load_polymarket()
     lg = ledger_matches(ev, groups)
     if not len(lg):
-        return pd.DataFrame()
-    prices = load_prices()
+        return pd.DataFrame(columns=LEDGER_COLS)
+    prices, have = load_prices(), fetched_windows()
+    cut = (time.time() if now is None else now) - LEDGER_MIN_AGE_H * 3600
     rows = []
     for r in lg.to_dict("records"):
         if r["match"] is None or (isinstance(r["match"], float) and np.isnan(r["match"])):
             rows.append({"seq": r["seq"], "ticker": r["ticker"], "match": None, "reason": r["reason"],
                          "pm_event_id": None, "pm_title": None, "union": None, "poly_status": "no match"})
             continue
-        labels = json.loads(r["union"])
-        pp = poly_prob(groups[r["pm_event_id"]], labels, int(pd.Timestamp(r["T"]).timestamp()), prices)
-        rows.append({"seq": r["seq"], "ticker": r["ticker"], "match": r["match"], "reason": r["reason"],
-                     "pm_event_id": r["pm_event_id"], "pm_title": r["pm_title"], "union": labels, **pp})
-    return pd.DataFrame(rows)
+        labels, T, brs = json.loads(r["union"]), int(pd.Timestamp(r["T"]).timestamp()), groups[r["pm_event_id"]]
+        row = {"seq": r["seq"], "ticker": r["ticker"], "match": r["match"], "reason": r["reason"],
+               "pm_event_id": r["pm_event_id"], "pm_title": r["pm_title"], "union": labels}
+        if T > cut or any((str(br.market.get("yes_token")), T) not in have for br in brs):
+            rows.append({**row, "poly_status": "pending"})
+        else:
+            rows.append({**row, **poly_prob(brs, labels, T, prices)})
+    return pd.DataFrame(rows).reindex(columns=LEDGER_COLS)
 
 
-def write_ledger_compare() -> pd.DataFrame:
-    """results/venues/ledger_polymarket.csv: one row per matched ledger forecast (refreshable; not a test)."""
-    lc = ledger_compare()
+def write_ledger_compare(now: float | None = None) -> pd.DataFrame:
+    """results/venues/ledger_polymarket.csv: one row per ledger forecast on a study-V family (refreshable; not a
+    test). Written to a temporary file first, so a failed run never leaves a half-written table."""
+    lc = ledger_compare(now)
     out = RESULTS / "venues"
     out.mkdir(parents=True, exist_ok=True)
     if len(lc):
         lc = lc.assign(union=lc["union"].map(lambda u: json.dumps(u) if isinstance(u, list) else None))
-    lc.to_csv(out / "ledger_polymarket.csv", index=False)
+    tmp = out / "ledger_polymarket.csv.tmp"
+    lc.to_csv(tmp, index=False)
+    os.replace(tmp, out / "ledger_polymarket.csv")
     return lc
+
+
+def refresh_ledger(rate: float = 4.0, budget_s: float = 600.0, client=None) -> dict:
+    """The daily job's Polymarket step (read-only, descriptive): refresh the Gamma events, download the windows of
+    ledger forecasts that are LEDGER_MIN_AGE_H old and not yet fetched (at most ``budget_s`` seconds; the rest waits
+    for the next run), rewrite results/venues/ledger_polymarket.csv. Never raises: errors come back in the result."""
+    from ..data.polymarket_collect import collect_events, collect_prices
+    from ..markets.polymarket import PolymarketClient
+    out = {}
+    try:
+        client = client or PolymarketClient(rate_per_s=rate)
+        out["events"] = collect_events(client)["events"]
+        w = price_windows(ledger_only=True)
+        p = collect_prices(client, w, deadline=time.time() + budget_s)
+        out.update(windows=int(len(w)), new_windows=p["fetched"], stopped_early=p["stopped_early"],
+                   requests=client.n_requests)
+        lc = write_ledger_compare()
+        out["rows"] = int(len(lc))
+        out["status"] = {str(k): int(n) for k, n in lc["poly_status"].value_counts().items()} if len(lc) else {}
+    except Exception as e:  # the ledger job must finish whatever happens here
+        out["error"] = f"{type(e).__name__}: {e}"[:300]
+    return out
 
 
 def dry_run() -> dict:

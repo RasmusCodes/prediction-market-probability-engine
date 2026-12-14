@@ -1,5 +1,7 @@
-"""Polymarket venue: bracket parsing, settlement, fees, matching to Kalshi and the price rule (no network)."""
+"""Polymarket venue: bracket parsing, settlement, fees, matching to Kalshi, the price rule and the daily ledger
+comparison (no network)."""
 import json
+import time
 
 import numpy as np
 import pandas as pd
@@ -293,3 +295,155 @@ def test_hypothesis_tests_run_on_synthetic_pairs():
     assert all(0 <= x["p_holm"] <= 1 for x in h)
     assert h[0]["mean_diff_kalshi_minus_polymarket"] < 0               # the noisier venue loses on log loss
     assert h[2]["p_one_sided"] < 0.05                                   # the true probabilities carry information
+
+
+# ----------------------------------------------------------------------------------------------- ledger comparison
+NOW = 1_800_000_000
+
+
+def _iso(hours_ago):
+    return pd.Timestamp(NOW - hours_ago * 3600, unit="s", tz="UTC").strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _T(hours_ago):
+    return int(pd.Timestamp(_iso(hours_ago)).timestamp())
+
+
+def _fc(seq, hours_ago, ticker="KXCPI-26MAY-T0.2", strike=0.2):
+    return {"type": "forecast", "seq": seq, "ts": _iso(hours_ago), "event_id": ticker, "p": 0.45,
+            "close_time": "2026-06-10T12:29:00Z", "settlement": {"strike": strike}, "market": {"mid": 0.4}}
+
+
+@pytest.fixture
+def ledger_world(tmp_path, monkeypatch):
+    """Five forecasts on one May-CPI event: priced (10 h old), too young (1 h), window not downloaded (30 h),
+    downloaded but empty (20 h), and an unemployment forecast with no Polymarket event."""
+    recs = [_fc(0, 10), _fc(1, 1), _fc(2, 30), _fc(3, 20), _fc(4, 10, "KXU3-26MAY-T4.3", 4.3),
+            {"type": "resolution", "seq": 5, "event_id": "KXCPI-26MAY-T0.2"}]
+    led = tmp_path / "forecasts.jsonl"
+    led.write_text("\n".join(json.dumps(r) for r in recs) + "\n", encoding="utf-8")
+    ev = pd.DataFrame([{"event_id": "m", "family": "cpi_mom", "period": "2026-05", "companion": False,
+                        "title": "May CPI", "end_date": None}])
+    brs = _brackets()
+    toks = [b.market["yes_token"] for b in brs]
+    prices = {(t, _T(10)): [(_T(10) - 4 * 3600, p)] for t, p in zip(toks, (0.2, 0.3, 0.55))}
+    have = set(prices) | {(t, _T(1)) for t in toks} | {(t, _T(20)) for t in toks}
+    monkeypatch.setattr(v, "LEDGER", led)
+    monkeypatch.setattr(v, "RESULTS", tmp_path / "results")
+    monkeypatch.setattr(v, "load_polymarket", lambda: (ev, {"m": brs}))
+    monkeypatch.setattr(v, "load_prices", lambda: prices)
+    monkeypatch.setattr(v, "fetched_windows", lambda: have)
+    return tmp_path
+
+
+def test_ledger_rows_are_pending_until_old_enough_and_downloaded(ledger_world):
+    lc = v.write_ledger_compare(now=NOW)
+    assert list(lc.columns) == v.LEDGER_COLS
+    st = lc.set_index("seq")["poly_status"].to_dict()
+    assert st == {0: "ok", 1: "pending", 2: "pending", 3: "missing price", 4: "no match"}
+    ok = lc.set_index("seq").loc[0]
+    assert ok["p_poly"] == pytest.approx(0.55 / 1.05) and ok["poly_age_h"] == 4.0
+    assert json.loads(ok["union"]) == ["≥0.3%"]
+    path = ledger_world / "results" / "venues"
+    assert sorted(p.name for p in path.iterdir()) == ["ledger_polymarket.csv"]      # no temporary file left behind
+    back = pd.read_csv(path / "ledger_polymarket.csv")
+    assert list(back.columns) == v.LEDGER_COLS and len(back) == 5
+
+
+def test_ledger_windows_skip_young_forecasts_and_the_study(ledger_world, monkeypatch):
+    monkeypatch.setattr(v, "load_kalshi", lambda: pytest.fail("ledger_only must not read the Kalshi study data"))
+    w = v.price_windows(ledger_only=True, now=NOW)
+    assert set(w["T"]) == {_T(10), _T(30), _T(20)} and len(w) == 9          # 1-hour-old forecast waits
+
+
+def test_collect_prices_resumes_and_stops_at_the_deadline(tmp_path, monkeypatch):
+    from pmpe.data import polymarket_collect as pc
+    monkeypatch.setenv("PMPE_DATA", str(tmp_path))
+
+    class Client:
+        n_requests = 0
+
+        def price_history(self, tok, start, end, bucket):
+            self.n_requests += 1
+            return ([] if tok == "empty" else [(end - 3600, 0.5)]), []
+
+    w = pd.DataFrame({"yes_token": ["a", "b", "empty"], "T": [100_000] * 3})
+    c = Client()
+    r = pc.collect_prices(c, w, deadline=time.time() - 1)
+    assert r["fetched"] == 0 and r["stopped_early"] and c.n_requests == 0
+    r = pc.collect_prices(c, w, deadline=time.time() + 60)
+    assert r["fetched"] == 3 and not r["stopped_early"]
+    r = pc.collect_prices(c, w)
+    assert r["fetched"] == 0 and c.n_requests == 3                       # nothing is downloaded twice
+    assert v.fetched_windows() == {("a", 100_000), ("b", 100_000), ("empty", 100_000)}
+    assert set(v.load_prices()) == {("a", 100_000), ("b", 100_000)}
+
+
+def test_refresh_ledger_reports_errors_instead_of_raising(monkeypatch):
+    from pmpe.data import polymarket_collect as pc
+
+    def down(client):
+        raise ConnectionError("gamma unreachable")
+
+    monkeypatch.setattr(pc, "collect_events", down)
+    assert v.refresh_ledger(client=object())["error"] == "ConnectionError: gamma unreachable"
+
+
+class _Done:
+    def __init__(self, out=""):
+        self.returncode, self.stdout, self.stderr = 0, out, ""
+
+
+class _Ledger:
+    def __init__(self, path):
+        pass
+
+    def verify(self):
+        return {"ok": True, "records": 6, "problems": []}
+
+    def anchor(self, path):
+        return {"seq": 5, "hash": "f" * 64}
+
+    def summary(self):
+        return {}
+
+
+def test_daily_publishes_the_ledger_before_the_polymarket_step(monkeypatch):
+    from pmpe import live
+    calls, seen = [], []
+
+    def git(*args):
+        calls.append(args)
+        return _Done(" M results/venues/ledger_polymarket.csv\n" if "status" in args else "[main 1234567] x\n")
+
+    monkeypatch.setattr(live, "resolve", lambda: [{"seq": 5}])
+    monkeypatch.setattr(live, "forecast", lambda *a, **k: [])
+    monkeypatch.setattr(live, "Ledger", _Ledger)
+    monkeypatch.setattr(live, "_git", git)
+    monkeypatch.setattr(v, "refresh_ledger", lambda: seen.append(len(calls)) or {"rows": 3, "status": {"ok": 2}})
+    lines = []
+    out = live.daily(push=True, log=lines.append)
+    commits = [c for c in calls if "commit" in c]
+    assert commits[0][-3:] == ("--", "ledger/forecasts.jsonl", "ledger/ANCHORS.md")
+    assert commits[1][-2:] == ("--", live.POLY_CSV)                       # its own commit, only its own file
+    assert seen == [3]                                                    # after the ledger's add, commit and push
+    assert out["polymarket"]["push_ok"] and calls[-1] == ("push", "origin", "HEAD:main")
+    assert [sorted(json.loads(s)) for s in lines][1] == ["polymarket", "started_utc"]
+    assert json.loads(lines[0])["resolutions"] == 1 and "polymarket" not in json.loads(lines[0])
+
+
+def test_daily_survives_a_failing_polymarket_step(monkeypatch):
+    from pmpe import live
+    monkeypatch.setattr(live, "resolve", lambda: [])
+    monkeypatch.setattr(live, "forecast", lambda *a, **k: [])
+    monkeypatch.setattr(live, "Ledger", _Ledger)
+    monkeypatch.setattr(live, "_git", lambda *a: pytest.fail(f"no git call expected: {a}"))
+
+    def boom():
+        raise RuntimeError("polymarket step broke")
+
+    monkeypatch.setattr(v, "refresh_ledger", boom)
+    out = live.daily(push=True, log=lambda s: None)
+    assert out["verify_ok"] and out["polymarket"]["error"] == "RuntimeError: polymarket step broke"
+    monkeypatch.setattr(v, "refresh_ledger", lambda: {"error": "ConnectionError: down"})
+    assert live.daily(push=True, log=lambda s: None)["polymarket"] == {"error": "ConnectionError: down"}

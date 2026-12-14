@@ -172,7 +172,9 @@ quote seen at the same moment. All 33 resolved on 2026-12-04 from Kalshi's settl
 The market scored better on the quoted set, as it did in study M. All 33 forecasts settled on one release day, and
 markets settled by the same report share one surprise, so this is one observation of model against market, not a
 test; study M (948 markets, 171 releases) is the test. `pmpe live daily` keeps adding forecasts and resolutions, and
-the terminal reads the current ledger from this repository (`pmpe live summary` prints these numbers).
+the terminal reads the current ledger from this repository (`pmpe live summary` prints these numbers). After
+publishing the ledger, the same job refreshes `results/venues/ledger_polymarket.csv`: Polymarket's price for each
+forecast's proposition at the forecast time, where study V's matching finds one (descriptive, not a test).
 
 ## Limitations
 

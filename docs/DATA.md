@@ -5,14 +5,15 @@ every downloaded file is stored with a `.prov.json` record (URL, UTC retrieval t
 terms note), and `data/raw/FETCH_LOG.jsonl` lists every download. Each study's `manifest.json` records the SHA-256 of
 every input it read. What the repository does contain: aggregated results, the recession panel built from public
 sources (`results/recession/`), and the live ledger (each forecast with the single market quote it was compared with;
-the terminal bundle adds Polymarket's price for the same proposition where one matches).
+`results/venues/ledger_polymarket.csv` adds Polymarket's price for the same proposition where one matches, refreshed
+by the daily ledger job).
 
 ## Sources
 
 | Dataset | Source | Used for | How to get it | Redistributed here |
 |---|---|---|---|---|
 | Settled Kalshi markets and hourly/daily candles | Kalshi public API (`api.elections.kalshi.com/trade-api/v2`) | studies M and I, live ledger | `pmpe collect kalshi` (about 16,000 requests at 4/s; resumable per series) | aggregates only; ledger quotes |
-| Polymarket US-macro events (CPI, core CPI, payrolls, unemployment, GDP, FOMC) and price history | Gamma API (`gamma-api.polymarket.com/events?series_id=`), data-api (`data-api.polymarket.com/v2/prices-history`, three-hour buckets); CLOB `/book` and `/midpoint` for the price check only | study V, ledger comparison | `pmpe collect polymarket --events --prices` (read-only, no key; about 800 requests at 4/s; resumable) and `--check-prices 30` | aggregates only; one price per matched ledger forecast |
+| Polymarket US-macro events (CPI, core CPI, payrolls, unemployment, GDP, FOMC) and price history | Gamma API (`gamma-api.polymarket.com/events?series_id=`), data-api (`data-api.polymarket.com/v2/prices-history`, three-hour buckets); CLOB `/book` and `/midpoint` for the price check only | study V, ledger comparison | `pmpe collect polymarket --events --prices` (read-only, no key; about 800 requests at 4/s; resumable) and `--check-prices 30`; `pmpe live daily` refreshes the events and the new ledger windows every day (about 10-60 requests) | aggregates only; one price per matched ledger forecast |
 | NBER business-cycle dates | `data.nber.org/data/cycles/business_cycle_dates.json` | study R target | `pmpe collect macro` | derived quarterly target |
 | SPF anxious index | Philadelphia Fed `anxious_index_chart.xlsx` | study R source | `pmpe collect macro` | derived panel |
 | SPF release dates | Philadelphia Fed `spf-release-dates.txt` | study R information set | `pmpe collect macro` | no |
@@ -82,6 +83,11 @@ Save them as `ibes_statsumu.parquet` and `ibes_actu.parquet`. Panel built for st
 * **Venues settle disrupted releases differently.** For the September 2025 jobs report (published 2025-11-20) and
   October and November 2025 CPI, Kalshi's and Polymarket's settlements differ on the same proposition (9 of 281 study V
   pairs).
+* **Which Polymarket point a ledger forecast gets.** A window ending at the forecast time returns the bucket on the
+  last three-hour boundary at or before it as the final observation, which is dropped. So the price used is the full
+  bucket before that boundary (3.5 hours old for a 15:30 UTC forecast, 5.7 hours for 14:42 UTC) whenever the window is
+  downloaded. The daily job downloads a forecast's window once the forecast is 6 hours old, when that bucket is
+  certainly final; until then its row in `results/venues/ledger_polymarket.csv` is `pending`.
 
 ## Rebuilding everything
 

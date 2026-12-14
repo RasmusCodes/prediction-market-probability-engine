@@ -32,7 +32,7 @@ Ledger("ledger/forecasts.jsonl").verify()
 | `pmpe study venues [--dry-run \| --ledger]` | study V, Kalshi vs Polymarket on the same propositions, into `results/venues/`; `--dry-run` counts matches from metadata only, `--ledger` refreshes only the ledger comparison |
 | `pmpe live forecast [--series ...] [--max-days 7] [--dry-run]` | record forecasts for open Kalshi macro markets |
 | `pmpe live resolve \| verify \| anchor \| summary` | settle, check the chain, anchor the head hash, score |
-| `pmpe live daily [--push] [--log FILE]` | the scheduled job: resolve, record forecasts for markets 12-36 hours from close, verify, anchor, and (with `--push`) commit and push only the two ledger files |
+| `pmpe live daily [--push] [--log FILE]` | the scheduled job: resolve, record forecasts for markets 12-36 hours from close, verify, anchor, and (with `--push`) commit and push only the two ledger files; then refresh Polymarket's price for each ledger forecast (`results/venues/ledger_polymarket.csv`, its own commit, only when it changed; a failure there never touches the ledger) |
 | `pmpe export web \| platform` | terminal data bundle; project metadata for the research platform |
 | `pmpe serve [--port 8823]` | start the HTTP API (install the `api` extra) |
 

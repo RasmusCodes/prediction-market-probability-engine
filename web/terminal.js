@@ -2,9 +2,9 @@
  * Study results come from data/terminal_data.js (window.PMPE_DATA, exported by the Python package). Every
  * interactive number is computed in the browser by pmpe.js (window.PMPE), the port of the Python core that
  * web/test checks value by value. Plotly draws the charts and KaTeX sets the formulas when they load; without
- * them every number is still on the page as text and tables. The one network request is the live forecast ledger
- * from the public repository, re-hashed here before use; without it the bundled snapshot is shown, so the page still
- * works from file://.
+ * them every number is still on the page as text and tables. The network requests go to the public repository: the
+ * live forecast ledger, re-hashed here before use, and the daily Polymarket comparison for its forecasts; without them
+ * the bundled snapshots are shown, so the page still works from file://.
  */
 (function () {
   'use strict';
@@ -55,12 +55,46 @@
     return out;
   }
   const timeout = (ms) => new Promise((resolve, reject) => setTimeout(() => reject(new Error(`no answer from GitHub within ${ms / 1000} s`)), ms));
-  function run(LIVE) {
-    try { start(LIVE); } catch (e) { console.error(e); root.innerHTML = `<p class="pe-error">The terminal could not start: ${esc(e.message)}</p>`; }
-  }
-  Promise.race([liveLedger(D.ledger || {}), timeout(6000)]).then(run, (e) => run({ ok: false, error: String((e && e.message) || e) }));
 
-  function start(LIVE) {
+  // The same daily job then rewrites results/venues/ledger_polymarket.csv (Polymarket's price for each ledger forecast's
+  // proposition, study V matching). Fetch it alongside the ledger so new forecasts show it without a new bundle; fall
+  // back to the bundled copy when it cannot be fetched or read.
+  const RAW_V = 'https://raw.githubusercontent.com/RasmusCodes/prediction-market-probability-engine/main/results/venues/';
+  function parseCSV(text) { // RFC 4180: quoted fields may hold commas, doubled quotes and line breaks
+    const rows = []; let row = [], cell = '', quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (quoted) {
+        if (c !== '"') cell += c;
+        else if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false;
+      } else if (c === '"') quoted = true;
+      else if (c === ',') { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); rows.push(row); row = []; cell = '';
+      } else cell += c;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    const [head, ...body] = rows.filter((r) => r.length > 1 || r[0] !== '');
+    return { head: head || [], rows: body.map((r) => Object.fromEntries((head || []).map((k, j) => [k, r[j] == null || r[j] === '' ? null : r[j]]))) };
+  }
+  async function liveVenues() {
+    if (!window.fetch) throw new Error('this browser cannot fetch');
+    const r = await fetch(RAW_V + 'ledger_polymarket.csv', { cache: 'no-cache' });
+    if (!r.ok) throw new Error(`ledger_polymarket.csv returned HTTP ${r.status}`);
+    const { head, rows } = parseCSV(await r.text());
+    if (!['seq', 'match', 'union', 'poly_status', 'p_poly'].every((k) => head.includes(k))) throw new Error('ledger_polymarket.csv has unexpected columns');
+    rows.forEach((o) => ['seq', 'p_poly', 'p_poly_raw', 'bracket_sum', 'poly_age_h'].forEach((k) => { if (o[k] != null) { const x = Number(o[k]); o[k] = isFinite(x) ? x : null; } }));
+    return { ok: true, rows, fetched: new Date().toISOString().slice(0, 19) + 'Z' };
+  }
+  function run(LIVE, VLIVE) {
+    try { start(LIVE, VLIVE); } catch (e) { console.error(e); root.innerHTML = `<p class="pe-error">The terminal could not start: ${esc(e.message)}</p>`; }
+  }
+  const failed = (e) => ({ ok: false, error: String((e && e.message) || e) });
+  const venuesP = Promise.race([liveVenues(), timeout(6000)]).catch(failed);
+  Promise.race([liveLedger(D.ledger || {}), timeout(6000)]).then((L) => venuesP.then((VL) => run(L, VL)), (e) => venuesP.then((VL) => run(failed(e), VL)));
+
+  function start(LIVE, VLIVE) {
 
   // ------------------------------------------------------------------ formatting
   const MINUS = '−';
@@ -140,7 +174,10 @@
   (MS.hypotheses || []).forEach((h) => { MH[h.id] = h; });
   const V = D.venues || {}, VS = V.summary || {}, VH = {};
   (VS.hypotheses || []).forEach((h) => { VH[h.id] = h; });
-  const VLED = new Map((V.ledger || []).map((r) => [Number(r.seq), r]));
+  const VLIVE_OK = !!(VLIVE && VLIVE.ok);
+  const VLED = new Map(((VLIVE_OK ? VLIVE.rows : V.ledger) || []).map((r) => [Number(r.seq), r]));
+  const VWHERE = VLIVE_OK ? 'live comparison' : 'comparison bundled with this page';
+  const VSRC = VLIVE_OK ? `${VWHERE}, fetched ${utc(VLIVE.fetched)}` : `${VWHERE}${VLIVE && VLIVE.error ? ` (live copy not used: ${VLIVE.error})` : ''}`;
   const scoreOf = (list, f) => (list || []).find((r) => r.forecast === f) || {};
   const sigH = (h) => isNum(h.p_holm) && h.p_holm < 0.05;
   const CHAIN = (function () {
@@ -1186,14 +1223,15 @@
   }
   function polyLine(rec) { // Polymarket's price for the same proposition at the record's time (study V matching; descriptive)
     const v = VLED.get(Number(rec.seq));
-    if (!v) return '<br><span class="pe-muted">Polymarket: this record is newer than the exported comparison.</span>';
+    if (!v) return `<br><span class="pe-muted">Polymarket: not in the ${VWHERE} yet; the daily ledger job adds each new forecast.</span>`;
     const why = { straddle: 'the strike falls inside a Polymarket bracket', 'no Polymarket event': 'Polymarket has no event for this release', edge1: 'the nearest brackets are one step off' };
     if (!v.match) return `<br><span class="pe-muted">Polymarket: no set of brackets pays on exactly these values (${esc(why[v.reason] || v.reason || 'no event')}).</span>`;
     let labels = v.union;
     try { labels = JSON.parse(v.union).join(', '); } catch (e) { /* keep the raw text */ }
     const near = v.match === 'edge1' ? ' (near-match: Polymarket also pays when the print equals the strike)' : '';
+    if (v.poly_status === 'pending') return `<br><span class="pe-muted">Polymarket: brackets ${esc(labels)} of “${esc(v.pm_title)}” match${near}. Their price at this record's time is added by the daily ledger job once the record is 6 hours old, when the three-hour price bucket it uses is final.</span>`;
     return v.poly_status === 'ok'
-      ? `<br>Polymarket, same proposition at the same time: <b>${pct(v.p_poly, 1)}</b> against the Kalshi mid of ${pct(get(rec, 'market.mid', NaN), 1)}: brackets ${esc(labels)} of “${esc(v.pm_title)}”${near}; oldest bracket price ${fx(v.poly_age_h, 1)} h old. Descriptive only.`
+      ? `<br>Polymarket, same proposition at the same time: <b>${pct(v.p_poly, 1)}</b> against the Kalshi mid of ${pct(get(rec, 'market.mid', NaN), 1)}: brackets ${esc(labels)} of “${esc(v.pm_title)}”${near}; oldest bracket price ${fx(v.poly_age_h, 1)} h old. Descriptive only; ${esc(VSRC)}.`
       : `<br><span class="pe-muted">Polymarket: “${esc(v.pm_title)}” matches, but ${esc(v.poly_status)} at the record time.</span>`;
   }
   function updateCalc() {
