@@ -56,7 +56,7 @@ Python 3.10+:
 
 ```
 pip install -e ".[dev,api,research]"
-pytest                                  # 77 tests: maths vs SciPy/scikit-learn/statsmodels/pgmpy/quantecon, ledger, API
+pytest                                  # 117 tests: maths vs SciPy/scikit-learn/statsmodels/pgmpy/quantecon, ledger, API
 node web/test/parity.mjs                # 61 JavaScript-vs-Python parity checks (or open web/test/parity.html)
 ```
 
