@@ -1634,6 +1634,15 @@ ${venuesCard()}
         result: `M-H1 t = ${fx(h1.t_model, 2)} (Holm p ${fmtP(h1.p_holm)}); M-H2 market − model ${sgn(h2.mean_diff_market_minus_model, 3)} (Holm p ${fmtP(h2.p_holm)}); M-H3 ${sc(h3.mean, 2)} per contract (CI ${sc(bs.lo)} to ${sc(bs.hi)})`,
         verdict: `M-H1 ${sigH(h1) ? 'supported' : 'not supported'}; M-H2 ${sigH(h2) ? (h2.mean_diff_market_minus_model < 0 ? 'market better' : 'model better') : 'not supported'}; M-H3 ${sigH(h3) ? 'supported' : 'not supported'}`,
         experiment_id: man(M.manifest, 'experiment_id'), created: man(M.manifest, 'created_utc') },
+      ...(VS.hypotheses ? [(() => {
+        const h1 = VH['V-H1'] || {}, h2 = VH['V-H2'] || {}, h3 = VH['V-H3'] || {}, d1 = h1.mean_diff_kalshi_minus_polymarket;
+        const nd = get(VS, 'settlement.resolved_but_different_from_kalshi', NaN), ss = (get(VS, 'sensitivity.same_settlement_only', []) || []).find((x) => x.id === 'V-H3') || {};
+        return { study: 'V', type: 'historical one-time test', question: VS.question, sample: `${int(VS.pairs)} pairs, ${int(VS.releases)} release dates`, window: `${VS.period_first || ''} to ${VS.period_last || ''}`,
+          metric: `Log loss against Kalshi's result; DM test on release-date averages (two-sided); encompassing regression clustered by release date; Holm-adjusted`,
+          result: `V-H1 Kalshi − Polymarket ${sgn(d1, 3)} (Holm p ${fmtP(h1.p_holm)}); V-H2 Polymarket weight t = ${fx(h2.t_polymarket, 2)} (Holm p ${fmtP(h2.p_holm)}); V-H3 Kalshi weight t = ${fx(h3.t_kalshi, 2)} (Holm p ${fmtP(h3.p_holm)})`,
+          verdict: `V-H1 ${sigH(h1) ? (d1 < 0 ? 'supported: Kalshi better' : 'supported: Polymarket better') : 'not supported'}; V-H2 ${sigH(h2) ? 'supported' : 'not supported'}; V-H3 ${sigH(h3) ? `supported, but only through the ${int(nd)} pairs the venues settled differently (t = ${fx(ss.t_kalshi, 2)} without them)` : 'not supported'}`,
+          experiment_id: man(V.manifest, 'experiment_id'), created: man(V.manifest, 'created_utc') };
+      })()] : []),
       { study: 'I', type: 'descriptive', question: 'Log-loss skill of Kalshi prices over a base rate, by domain and horizon', sample: `${Object.values(IS.domains || {}).reduce((s, d) => s + (d.markets || 0), 0)} markets in ${Object.keys(IS.domains || {}).length} domains`, window: IS.note || '',
         metric: 'Log-loss skill = 1 − LL(market) / LL(base rate)', result: sk.length ? `skill ${fx(Math.min(...sk), 2)} to ${fx(Math.max(...sk), 2)} across ${sk.length} domain-horizon cells` : '', verdict: 'descriptive; no test', experiment_id: man(I.manifest, 'experiment_id'), created: man(I.manifest, 'created_utc') },
       { study: 'S1', type: 'synthetic', question: 'Which aggregator wins as source correlation, count and training size vary?', sample: `${(SY.s1 || []).length} settings`, window: 'simulation',
@@ -1662,7 +1671,7 @@ ${venuesCard()}
 <section class="pe-card">
   ${head('Comparison across studies', ['historical', 'descriptive', 'synthetic', 'live'], dlButtons('comparison'))}
   <div id="pe-cmp-table"></div>
-  <p class="pe-note">“Supported” means the pre-registered one-sided test rejects at 5% after Holm adjustment within the study's family. DAB = dependence-adjusted Bayes.</p>
+  <p class="pe-note">“Supported” means the pre-registered test (one-sided; two-sided for V-H1) rejects at 5% after Holm adjustment within the study's family. DAB = dependence-adjusted Bayes.</p>
 </section>
 <section class="pe-card">
   ${head('Result tables', ['historical', 'synthetic', 'live'], `<span class="pe-dl"><button type="button" class="pe-btn pe-btn--sm" data-dl="bundle|json">Whole bundle (JSON)</button></span>`)}
