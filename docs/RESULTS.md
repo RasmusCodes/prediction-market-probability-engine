@@ -158,20 +158,24 @@ three horizons for the balanced panel (see `info_flow.csv` for the unbalanced nu
 
 ## Live ledger
 
-33 forecasts recorded 2026-12-01 for the November 2026 payrolls and unemployment-rate markets, each next to the Kalshi
-quote seen at the same moment. All 33 resolved on 2026-12-04 from Kalshi's settlement values (payrolls first print
--6,000, unemployment rate 4.0%). Chain verified; both heads anchored in `ledger/ANCHORS.md` (seq 32 and seq 65).
+90 forecasts over two releases, each recorded next to the Kalshi quote seen at the same moment: 33 recorded 2026-12-01
+for the November 2026 payrolls and unemployment-rate markets, resolved 2026-12-04 from Kalshi's settlement values
+(payrolls first print -6,000, unemployment rate 4.0%), and 57 recorded 2026-12-09 for the November CPI markets,
+resolved 2026-12-10 (headline CPI -0.1% month on month and 3.7% year on year; core CPI 0.2% and 2.9%). Chain verified;
+every head anchored in `ledger/ANCHORS.md` (seq 32, 65, 122 and 179).
 
 | Set | Forecasts | Model Brier | Market Brier |
 |---|---|---|---|
-| All resolved | 33 | 0.2299 (log loss 0.6116) | - |
-| With a two-sided quote | 25 | 0.3034 | 0.2907 |
-| of which payrolls | 19 | 0.3683 | 0.3507 |
-| of which unemployment rate | 6 | 0.0979 | 0.1009 |
+| All resolved | 90 | 0.1027 (log loss 0.2986) | - |
+| With a two-sided quote | 42 | 0.2185 (log loss 0.6200) | 0.1895 (log loss 0.5542) |
+| of which payrolls, 4 Dec | 19 | 0.3683 | 0.3507 |
+| of which unemployment rate, 4 Dec | 6 | 0.0979 | 0.1009 |
+| of which CPI (headline and core, month on month and year on year), 10 Dec | 17 | 0.0937 | 0.0406 |
 
-The market scored better on the quoted set, as it did in study M. All 33 forecasts settled on one release day, and
-markets settled by the same report share one surprise, so this is one observation of model against market, not a
-test; study M (948 markets, 171 releases) is the test. `pmpe live daily` keeps adding forecasts and resolutions, and
+The market scored better on the quoted set on both release days (on 34 of the 42 quoted forecasts), as it did in study
+M. Markets settled by the same report share one surprise, so the two release days are two observations of model
+against market, not a test; study M (948 markets, 171 releases) is the test. `pmpe live daily` keeps adding forecasts
+and resolutions, and
 the terminal reads the current ledger from this repository (`pmpe live summary` prints these numbers). After
 publishing the ledger, the same job refreshes `results/venues/ledger_polymarket.csv`: Polymarket's price for each
 forecast's proposition at the forecast time, where study V's matching finds one (descriptive, not a test).
@@ -190,5 +194,5 @@ forecast's proposition at the forecast time, where study V's matching finds one 
   size. Polymarket's fee schedule is modelled (`PolymarketFee`), but no strategy is tested across venues.
 * Evidence enters as source probabilities (surveys, nowcasts, base rates, market prices) or as items a user types in;
   there is no news-ingestion pipeline.
-* The live ledger has one release day of resolved forecasts so far.
+* The live ledger has two release days of resolved forecasts so far.
 * Nothing here is investment advice; no strategy in this repository showed an edge after costs out of sample.
