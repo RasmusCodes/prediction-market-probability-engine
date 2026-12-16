@@ -75,6 +75,39 @@ $$\text{LLR}_{\text{total}} = \sum_g \frac{\sum_{i\in g}\ell_i}{1 + (k_g - 1)\rh
 
 The difference between the naive sum and this total is shown as the "double-counting" that was removed.
 
+### Public news: copies, stories and a market that already read them
+
+News enters as headlines a reader scores with log-likelihood ratios
+$\ell_i = \ln P(\text{item}_i \mid H) - \ln P(\text{item}_i \mid \bar H)$; an item left at $\ell_i = 0$ (LR 1) says
+nothing about the question and is not counted. Three kinds of dependence would otherwise pass as independent evidence.
+
+1. **Copies.** A report syndicated to $k_s$ sites is one observation. A title is reduced to its set of content words
+   $W_i$, and titles with Jaccard similarity $|W_i \cap W_j| / |W_i \cup W_j| \ge 0.6$ join one story $s$ (single
+   linkage). The scored copies of a story are equicorrelated with $\rho_{\text{story}}$ (default 0.9):
+   $$\lambda_s = \frac{\sum_{i \in s} \ell_i}{1 + (k_s - 1)\rho_{\text{story}}}.$$
+   With $\rho_{\text{story}} = 1$ and equal scores, $\lambda_s = \ell$: $k$ copies count once.
+2. **Stories about one event.** Different reports of the same decision have different titles and stay separate
+   stories. The $m$ scored stories form one group with correlation $\rho_{\text{between}}$ (default 0):
+   $$\lambda_{\text{news}} = \frac{\sum_s \lambda_s}{1 + (m - 1)\rho_{\text{between}}}.$$
+3. **The market.** A price already reflects public news. Starting from the market mid $p_m$ and taking a share
+   $\varphi$ of the news as already priced,
+   $$\operatorname{logit} q = \operatorname{logit} p_m + (1 - \varphi)\,\lambda_{\text{news}}.$$
+   $\varphi = 1$ says the price already holds everything public; $\varphi = 0$ adds the news in full, which is right
+   only for a starting point that never saw it (a model built from nowcasts alone). The default $\varphi = 0.95$ is
+   borrowed from study M, where a model built from public nowcasts kept a weight of 0.049 next to the Kalshi price; no
+   study here measures $\varphi$ for news.
+
+Point in time comes before all of this: an item counts only if it was published strictly before the forecast time.
+Search APIs do not keep to their date windows ([DATA.md](../DATA.md) has an example where 28 of the 57 articles
+returned were first seen at or after the requested end, some reporting the result), so the filter runs after the
+download and is never left to the query.
+
+`src/pmpe/news.py` implements the chain (`point_in_time`, `title_words`, `cluster_stories`, `news_evidence`,
+`combine`), using `grouped_evidence_llr` at both levels; `PMPE.newsEvidence` is the browser port. `tests/test_news.py`
+checks that copies count once at $\rho_{\text{story}} = 1$, that the story discount equals `grouped_evidence_llr`,
+that independent stories add and $\rho_{\text{between}} = 1$ divides their sum by $m$, that unscored items carry no
+weight, the market-overlap discount, and that the point-in-time filter drops items published at the forecast time.
+
 ### Point forecasts with correlated errors
 
 For unbiased point forecasts $f_j$ of a quantity with error covariance $\Sigma$ (e.g. two inflation nowcasts), the
@@ -118,3 +151,7 @@ for correlated sources to $10^{-9}$; the equicorrelated weight and $k_{\text{eff
 
 *Evidence tree* tab: put two items in one group, raise $\rho$, and watch the adjusted posterior move toward the
 single-item answer while the naive one stays put.
+
+The *Public news as evidence* card in the same tab holds real headlines from before one live-ledger forecast, after
+the point-in-time filter. Score the copies of the largest story and compare the three posteriors: every copy counted,
+copies counted once, and what is left after the market overlap.

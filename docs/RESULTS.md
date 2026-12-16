@@ -192,7 +192,9 @@ forecast's proposition at the forecast time, where study V's matching finds one 
 * Market prices come from Kalshi and, in study V and the ledger comparison, from Polymarket. Polymarket's history is
   kept at three-hour resolution for settled markets, and both venues' series are midpoints, not executable prices with
   size. Polymarket's fee schedule is modelled (`PolymarketFee`), but no strategy is tested across venues.
-* Evidence enters as source probabilities (surveys, nowcasts, base rates, market prices) or as items a user types in;
-  there is no news-ingestion pipeline.
+* Evidence enters as source probabilities (surveys, nowcasts, base rates, market prices), as items a user types in, or
+  as news headlines (`pmpe.news`: GDELT or RSS, only what was published before the forecast, syndicated copies merged).
+  Headlines need a reader's likelihood ratio, and no study here tests whether scored news improves forecasts; the share
+  of news already in the market price (default 0.95) is borrowed from study M, not measured.
 * The live ledger has two release days of resolved forecasts so far.
 * Nothing here is investment advice; no strategy in this repository showed an edge after costs out of sample.

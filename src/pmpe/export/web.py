@@ -76,6 +76,7 @@ def main():
         "venues": {"scores": csv(RES / "venues" / "scores.csv"), "by_family": csv(RES / "venues" / "by_family.csv"),
                    "summary": js(RES / "venues" / "summary.json"), "manifest": js(RES / "venues" / "manifest.json"),
                    "ledger": csv(RES / "venues" / "ledger_polymarket.csv")},
+        "news": js(RES / "news" / "example.json"),
         "bayesnet": deal_network(),
     }
     text = json.dumps(data, allow_nan=False, default=str)

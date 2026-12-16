@@ -15,6 +15,7 @@
       case "posteriorPath": return P.posteriorPath(a[0], a[1]).map((s) => s.posterior);
       case "murphy": { const r = P.murphy(a[0], a[1], a[2]); return { brier: r.brier, reliability: r.reliability, resolution: r.resolution, uncertainty: r.uncertainty, wbv: r.wbv, wbc: r.wbc }; }
       case "groupedEvidence": { const r = P.groupedEvidence(a[0]); return { totalLlr: r.totalLlr, naiveLlr: r.naiveLlr }; }
+      case "newsEvidence": { const r = P.newsEvidence(a[0], a[1], a[2], a[3]); return { naiveLlr: r.naiveLlr, storyLlr: r.storyLlr, newsLlr: r.newsLlr, incrementalLlr: r.incrementalLlr }; }
       case "sizePosition": { const r = P.sizePosition(a[0], a[1], a[2], a[3], a[4]); return { contracts: r.contracts, binding: r.binding, expectedProfit: r.expectedProfit }; }
       case "compareToMarket": { const r = P.compareToMarket(a[0], a[1], a[2], a[3], a[4], a[5], a[6]); return { evYes: r.evYes, evNo: r.evNo, breakevenYes: r.breakevenYes }; }
       case "absorbing": { const r = P.absorbing(a[0], a[1]); return { B: r.B, expectedSteps: r.expectedSteps }; }

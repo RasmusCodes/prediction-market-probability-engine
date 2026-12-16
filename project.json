@@ -21,13 +21,15 @@
    "pmpe study venues [--dry-run|--ledger]",
    "pmpe live forecast|resolve|verify|anchor|summary",
    "pmpe export web|platform",
-   "pmpe serve"
+   "pmpe serve",
+   "python -m pmpe.news fetch|combine"
   ],
   "python": [
    "pmpe.core.*",
    "pmpe.markets.*",
    "pmpe.ledger.Ledger",
-   "pmpe.research.*"
+   "pmpe.research.*",
+   "pmpe.news"
   ],
   "http": {
    "default_port": 8823,
@@ -42,7 +44,8 @@
     "POST /evidence",
     "POST /bayes/beta",
     "GET /threshold",
-    "POST /compare"
+    "POST /compare",
+    "POST /news/combine"
    ]
   },
   "browser": "web/index.html (pmpe.js engine + terminal.js)"
@@ -75,6 +78,10 @@
   {
    "path": "web/data/terminal_data.json",
    "schema": "docs/SCHEMAS.md#terminal-data"
+  },
+  {
+   "path": "results/news/example.json",
+   "schema": "docs/SCHEMAS.md#news-items"
   }
  ],
  "studies": [
@@ -165,6 +172,11 @@
   {
    "name": "BLS public API",
    "redistributed": "no"
+  },
+  {
+   "name": "GDELT DOC 2.0 API (news article list)",
+   "url": "https://api.gdeltproject.org/api/v2/doc/doc",
+   "redistributed": "titles, links, publishers and times for one example (results/news/example.json)"
   }
  ],
  "preregistration": {

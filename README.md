@@ -26,12 +26,15 @@ Nothing here trades. Market access is read-only, and no strategy tested showed a
   limits.
 * **Calibration engine** (`src/pmpe/ledger`): append-only, hash-chained forecast ledger; forecasts recorded after an
   event closes are excluded; the head hash is anchored in the public Git history.
+* **Public news as evidence** (`src/pmpe/news.py`): headlines from the GDELT article list or any RSS/Atom feed, kept
+  only if published before the forecast, syndicated copies merged into one story, and each story's likelihood ratio
+  discounted for correlated copies, related stories and what the market price already reflects.
 * **Seven forecasting domains** (corporate earnings, M&A, regulatory decisions, macro releases, recessions, product
   launches, political events), mapped to Kalshi series and documented in the terminal's event explorer.
 * **Research terminal** (`web/`): ten tabs - overview, live probability dashboard, event explorer, Bayesian updating
   visualiser, evidence tree with a Bayesian network, market-vs-model calculator, calibration dashboards, scenario
   simulator, experiment comparison with downloads, and the mathematics - all computed in the browser by `pmpe.js`, a
-  port of the core that matches the Python engine on 61 of 61 reference values.
+  port of the core that matches the Python engine on 62 of 62 reference values.
 
 ## What the pre-registered studies found
 
@@ -57,8 +60,8 @@ Python 3.10+:
 
 ```
 pip install -e ".[dev,api,research]"
-pytest                                  # 123 tests: maths vs SciPy/scikit-learn/statsmodels/pgmpy/quantecon, ledger, API
-node web/test/parity.mjs                # 61 JavaScript-vs-Python parity checks (or open web/test/parity.html)
+pytest                                  # 139 tests: maths vs SciPy/scikit-learn/statsmodels/pgmpy/quantecon, ledger, API
+node web/test/parity.mjs                # 62 JavaScript-vs-Python parity checks (or open web/test/parity.html)
 ```
 
 Open `web/index.html` in a browser for the terminal (no server needed). Other entry points:
@@ -88,6 +91,7 @@ of KL divergences (chapters 5 and 11); the exact five-term Brier decomposition (
 | `src/pmpe/data/` | provenance-tracked downloads, macro loaders, Kalshi and Polymarket collectors, domain universe, I/B/E/S panel |
 | `src/pmpe/research/` | the pre-registered studies R, E, M, V, I and S |
 | `src/pmpe/ledger/`, `src/pmpe/live.py` | forecast ledger; live forecasts and resolution |
+| `src/pmpe/news.py` | public news as evidence: GDELT and RSS headlines, point-in-time filter, stories, discounts |
 | `src/pmpe/api/`, `src/pmpe/cli.py`, `src/pmpe/export/` | HTTP API, `pmpe` command, terminal bundle and platform metadata |
 | `web/` | `pmpe.js` engine, `terminal.js` interface, data bundle, parity tests |
 | `docs/` | pre-registration, results, tutorial, architecture, data, interfaces, schemas |
@@ -99,10 +103,10 @@ of KL divergences (chapters 5 and 11); the exact five-term Brier decomposition (
 ## Data
 
 Raw data are not committed. Public sources are rebuilt with `pmpe collect macro`, `pmpe collect kalshi` and
-`pmpe collect polymarket`; the
+`pmpe collect polymarket`, news headlines with `python -m pmpe.news fetch`; the
 I/B/E/S study needs your own WRDS extract in a folder named by `PMPE_IBES_DIR`. The repository holds only aggregated
-results, the recession panel built from public sources, and the live ledger (each forecast with the one quote it was
-compared with). Every download is stored with its URL, time and SHA-256, and every result manifest lists the hashes of
+results, the recession panel built from public sources, the live ledger (each forecast with the one quote it was
+compared with), and one news example (titles, links and times only). Every download is stored with its URL, time and SHA-256, and every result manifest lists the hashes of
 its inputs. Sources, terms, traps and the rebuild chain: [docs/DATA.md](docs/DATA.md).
 
 ## Integration

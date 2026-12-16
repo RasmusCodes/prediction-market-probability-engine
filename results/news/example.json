@@ -1,0 +1,614 @@
+{
+ "schema": "pmpe.news-example/1",
+ "generated_utc": "2026-12-16T20:22:12Z",
+ "event": {
+  "ticker": "KXCPI-26NOV-T-0.2",
+  "question": "Will CPI rise more than -0.2% in November 2026?",
+  "close_time": "2026-12-10T13:29:00Z",
+  "as_of": "2026-12-09T15:30:19Z",
+  "seq": 67,
+  "model_p": 0.6675,
+  "market_mid": 0.705,
+  "bid": 0.7,
+  "ask": 0.71,
+  "outcome": 1.0,
+  "settlement": "expiration value -0.1"
+ },
+ "source": "GDELT DOC 2.0 API (article list)",
+ "query": "\"consumer price index\" sourcelang:english",
+ "window": [
+  "2026-12-02T00:00:00Z",
+  "2026-12-09T15:30:19Z"
+ ],
+ "fetched": {
+  "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=%22consumer+price+index%22+sourcelang%3Aenglish&mode=artlist&maxrecords=250&format=json&sort=datedesc&startdatetime=20261202000000&enddatetime=20261209153019",
+  "retrieved_utc": "2026-12-16T20:22:12Z",
+  "sha256": "0f6413d618535bbf757a7b03fffbec62b4716d4f7643111a889ae5d8c61f039c",
+  "bytes": 28149,
+  "terms": "GDELT Project DOC 2.0 API: free for any use with attribution; titles, URLs and times kept, no text"
+ },
+ "point_in_time": {
+  "as_of": "2026-12-09T15:30:19Z",
+  "kept": 29,
+  "dropped_published_at_or_after": 28,
+  "dropped_undated": 0,
+  "n_fetched": 57
+ },
+ "dropped_examples": [
+  {
+   "title": "Soft inflation report does little to reduce inflation concerns",
+   "publisher": "aol.com",
+   "published_utc": "2026-12-10T15:00:00Z",
+   "url": "https://www.aol.com/articles/soft-inflation-report-does-little-140739000.html"
+  },
+  {
+   "title": "Prices Dip In November , Still Higher For Year | Newstalk 1400 , 104 . 5 , and 105 . 9 WJMX",
+   "publisher": "newstalk1400online.iheart.com",
+   "published_utc": "2026-12-10T15:00:00Z",
+   "url": "https://newstalk1400online.iheart.com/content/2026-12-10-prices-dip-in-november-still-higher-for-year/"
+  },
+  {
+   "title": "GOP leaders at odds on how to fund government . And , Israel to swear in a new government",
+   "publisher": "wxxinews.org",
+   "published_utc": "2026-12-10T15:00:00Z",
+   "url": "https://www.wxxinews.org/npr-news/2026-12-10/gop-leaders-at-odds-on-how-to-fund-government-and-israel-to-swear-in-a-new-government"
+  },
+  {
+   "title": "Prices Dip In November , Still Higher For Year",
+   "publisher": "1061fmtalk.iheart.com",
+   "published_utc": "2026-12-10T15:00:00Z",
+   "url": "https://1061fmtalk.iheart.com/content/2026-12-10-prices-dip-in-november-still-higher-for-year/"
+  },
+  {
+   "title": "Jim Cramer top 10 things to watch in the stock market Thursday",
+   "publisher": "cnbc.com",
+   "published_utc": "2026-12-10T15:00:00Z",
+   "url": "https://www.cnbc.com/investingclub/2026/12/10/jim-cramers-top-10-things-to-watch-in-the-stock-market-thursday.html"
+  },
+  {
+   "title": "Inflation stayed high in November even as gas prices fell – NBC Chicago",
+   "publisher": "nbcchicago.com",
+   "published_utc": "2026-12-10T15:00:00Z",
+   "url": "https://www.nbcchicago.com/news/national-international/inflation-stayed-high-november-gas-prices-fell/4027731/"
+  }
+ ],
+ "threshold": 0.6,
+ "already_priced_default": 0.95,
+ "items": [
+  {
+   "id": "a2cac13aecf8",
+   "title": "Stock market today : Live updates",
+   "url": "https://www.cnbc.com/2026/12/01/stock-market-today-live-updates.html",
+   "publisher": "cnbc.com",
+   "published_utc": "2026-12-02T00:30:00Z",
+   "story": 0
+  },
+  {
+   "id": "4c064f56b4cd",
+   "title": "Economic growth slows to 1 . 9 per cent in third quarter",
+   "url": "https://www.abc.net.au/news/2026-12-02/gdp-q3-economic-growth/107450724",
+   "publisher": "abc.net.au",
+   "published_utc": "2026-12-02T02:30:00Z",
+   "story": 1
+  },
+  {
+   "id": "00f072fd79a5",
+   "title": "Gloomy festive season as cost of living goes up , spending power dips",
+   "url": "https://www.the-star.co.ke/business/kenya/2026-12-02-gloomy-festive-season-as-cost-of-living-goes-up-spending-power-dips",
+   "publisher": "the-star.co.ke",
+   "published_utc": "2026-12-02T03:30:00Z",
+   "story": 2
+  },
+  {
+   "id": "738adc718111",
+   "title": "S . Korea consumer inflation slows for 3rd month to 2 . 7 pct in Nov .",
+   "url": "http://www.bignewsnetwork.com/news/279478607/s-korea-consumer-inflation-slows-for-3rd-month-to-27-pct-in-nov",
+   "publisher": "bignewsnetwork.com",
+   "published_utc": "2026-12-02T04:00:00Z",
+   "story": 3
+  },
+  {
+   "id": "97b03540d087",
+   "title": "Dow Jones Top Markets Headlines at 9 PM ET : U . S . Stocks Rise on Continued AI Strength | Warren ...",
+   "url": "https://www.morningstar.com/news/dow-jones/2026120110031/dow-jones-top-markets-headlines-at-9-pm-et-us-stocks-rise-on-continued-ai-strength-warren",
+   "publisher": "morningstar.com",
+   "published_utc": "2026-12-02T04:30:00Z",
+   "story": 4
+  },
+  {
+   "id": "85f9ec9dfb77",
+   "title": "Australia GDP : Economy grows but experts warn of storm ahead",
+   "url": "https://www.geelongadvertiser.com.au/business/breaking-news/slowing-gdp-growth-lifts-australian-economy-before-full-impact-of-rate-hikes-hits/news-story/a5b2c333489d4a0b05ce4206791d5c94?nk=5010e1c0a914b7dc2ed63a0e16aba448-1796188620",
+   "publisher": "geelongadvertiser.com.au",
+   "published_utc": "2026-12-02T05:30:00Z",
+   "story": 5
+  },
+  {
+   "id": "cc5943165b13",
+   "title": "El Nino could cost Brazil 26 bln USD , cut GDP by 1 . 1 pct : study",
+   "url": "http://www.brazilsun.com/news/279478620/el-nino-could-cost-brazil-26-bln-usd-cut-gdp-by-11-pct-study",
+   "publisher": "brazilsun.com",
+   "published_utc": "2026-12-02T06:30:00Z",
+   "story": 6
+  },
+  {
+   "id": "2b03b73c533c",
+   "title": "Delhi notifies new wage rules",
+   "url": "https://www.hindustantimes.com/cities/delhi-news/delhi-notifies-new-wage-rules-101796324430822.html",
+   "publisher": "hindustantimes.com",
+   "published_utc": "2026-12-04T02:30:00Z",
+   "story": 7
+  },
+  {
+   "id": "3aa7f0ffc5f3",
+   "title": "Dave Ramsey Just Told a 24 - Year - Old With $250 , 000 Saved to Relax , Super Nerd and Showed Him This $33 Million Number . Here Is What It Is Worth in Today Dollars",
+   "url": "https://247wallst.com/investing/2026/12/03/dave-ramsey-just-told-a-24-year-old-with-250000-saved-to-relax-super-nerd-and-showed-him-this-33-million-number-here-is-what-it-is-worth-in-todays-dollars/",
+   "publisher": "247wallst.com",
+   "published_utc": "2026-12-04T02:30:00Z",
+   "story": 8
+  },
+  {
+   "id": "f2405930ae75",
+   "title": "Cyber Monday Spending Sets $15 . 6B Record Amid Media Blackout",
+   "url": "https://newsbusters.org/blogs/business/joseph-vazquez/2026/12/03/system-failure-explosive-cyber-monday-spending-record-gets",
+   "publisher": "newsbusters.org",
+   "published_utc": "2026-12-04T02:30:00Z",
+   "story": 9
+  },
+  {
+   "id": "f4ef40c04554",
+   "title": "Will the RBA raise rates again ?",
+   "url": "https://www.brokernews.com.au/news/breaking-news/will-the-rba-raise-rates-again-290434.aspx",
+   "publisher": "brokernews.com.au",
+   "published_utc": "2026-12-04T03:30:00Z",
+   "story": 10
+  },
+  {
+   "id": "ab953a2e6235",
+   "title": "Thai November headline CPI rises 3 . 13 % on year , below forecast",
+   "url": "https://www.businesstimes.com.sg/international/asean/thai-november-headline-cpi-rises-3-13-year-below-forecast",
+   "publisher": "businesstimes.com.sg",
+   "published_utc": "2026-12-04T05:30:00Z",
+   "story": 11
+  },
+  {
+   "id": "566398fa6a27",
+   "title": "RBI raises repo rate by 50 bps to 6 %, retains calibrated tightening stance",
+   "url": "http://www.zimbabwestar.com/news/279482902/rbi-raises-repo-rate-by-50-bps-to-6-retains-calibrated-tightening-stance",
+   "publisher": "zimbabwestar.com",
+   "published_utc": "2026-12-04T06:30:00Z",
+   "story": 12
+  },
+  {
+   "id": "60668442ff73",
+   "title": "RBI Hikes Repo Rate by 50 Basis Points : Key Highlights , Inflation and Home Loan EMI Impact",
+   "url": "https://www.indiainfoline.com/news/economy/rbi-hikes-repo-rate-by-50-basis-points-key-highlights-inflation-and-home-loan-emi-impact",
+   "publisher": "indiainfoline.com",
+   "published_utc": "2026-12-04T06:30:00Z",
+   "story": 13
+  },
+  {
+   "id": "6a2215e2e145",
+   "title": "RBI raises repo rate by 50 bps to 6 %, retains calibrated tightening stance",
+   "url": "http://www.russiaherald.com/news/279482902/rbi-raises-repo-rate-by-50-bps-to-6-retains-calibrated-tightening-stance",
+   "publisher": "russiaherald.com",
+   "published_utc": "2026-12-04T06:30:00Z",
+   "story": 12
+  },
+  {
+   "id": "74a9fc6086da",
+   "title": "RBI MPC : Central bank lifts FY27 inflation forecast to 5 . 3 %, delivers second straight rate hike",
+   "url": "https://www.businesstoday.in/india/story/rbi-mpc-central-bank-lifts-fy27-inflation-forecast-to-5-3-sees-cpi-near-6-for-three-quarters-571190-2026-12-04",
+   "publisher": "businesstoday.in",
+   "published_utc": "2026-12-04T06:30:00Z",
+   "story": 14
+  },
+  {
+   "id": "fdfa03e0679a",
+   "title": "RBI raises repo rate by 50 bps to 6 %, retains calibrated tightening stance",
+   "url": "http://www.nigeriasun.com/news/279482902/rbi-raises-repo-rate-by-50-bps-to-6-retains-calibrated-tightening-stance",
+   "publisher": "nigeriasun.com",
+   "published_utc": "2026-12-04T06:30:00Z",
+   "story": 12
+  },
+  {
+   "id": "002adfdcdba0",
+   "title": "PNC 2026 Christmas Price Index Shows Holiday Inflation Has Cooled as Wages Increase | NewsRadio 740 KTRH",
+   "url": "https://ktrh.iheart.com/featured/houston-texas-news/content/2026-12-03-pncs-2026-christmas-price-index-shows-holiday-inflation-has-cooled-as-wages-increase/",
+   "publisher": "ktrh.iheart.com",
+   "published_utc": "2026-12-04T11:00:00Z",
+   "story": 15
+  },
+  {
+   "id": "6dc30a8d747c",
+   "title": "Fed interest rate outlook set to test US stock market rebound",
+   "url": "https://www.aol.com/articles/fed-interest-rate-outlook-set-100149000.html",
+   "publisher": "aol.com",
+   "published_utc": "2026-12-04T11:00:00Z",
+   "story": 16
+  },
+  {
+   "id": "0e2d24b168af",
+   "title": "Support rising for holiday traditions on Vancouver Island , as spending falls",
+   "url": "https://cheknews.ca/support-rising-for-holiday-traditions-on-vancouver-island-as-spending-falls-1367092/",
+   "publisher": "cheknews.ca",
+   "published_utc": "2026-12-06T04:15:00Z",
+   "story": 17
+  },
+  {
+   "id": "2b3ff2e70255",
+   "title": "Reality of rising COL vs growth",
+   "url": "https://www.sundaytimes.lk/261206/business-times/reality-of-rising-col-vs-growth-665706.html",
+   "publisher": "sundaytimes.lk",
+   "published_utc": "2026-12-06T04:15:00Z",
+   "story": 18
+  },
+  {
+   "id": "2a8b7183c199",
+   "title": "Israel electricity prices to rise by 2 . 17 % in January 2027",
+   "url": "http://www.jpost.com/business-and-innovation/energy-and-infrastructure/article-917287",
+   "publisher": "jpost.com",
+   "published_utc": "2026-12-06T16:00:00Z",
+   "story": 19
+  },
+  {
+   "id": "2b222f31eaf8",
+   "title": "Distilleries say tax rises forcing them to change how they work",
+   "url": "https://www.aol.com/articles/tax-rises-force-distilleries-change-093213000.html",
+   "publisher": "aol.com",
+   "published_utc": "2026-12-07T11:45:00Z",
+   "story": 20
+  },
+  {
+   "id": "7e47f901aa93",
+   "title": "Taiwan News Quick Take - Taipei Times",
+   "url": "https://www.taipeitimes.com/News/taiwan/archives/2026/12/09/2003869113",
+   "publisher": "taipeitimes.com",
+   "published_utc": "2026-12-08T17:15:00Z",
+   "story": 21
+  },
+  {
+   "id": "d0b0253cce27",
+   "title": "The Fed is expected to raise interest rates on Wednesday . How many more hikes could follow in 2027 ?",
+   "url": "https://www.cbsnews.com/news/fed-rate-hike-december-2026-economists-2027/",
+   "publisher": "cbsnews.com",
+   "published_utc": "2026-12-08T17:15:00Z",
+   "story": 22
+  },
+  {
+   "id": "0b9d982a70ab",
+   "title": "Brazil Stocks Face Rate Decision After Six Falls",
+   "url": "https://www.riotimesonline.com/brazils-financial-morning-call-for-wednesday-december-9-2026/",
+   "publisher": "riotimesonline.com",
+   "published_utc": "2026-12-09T06:30:00Z",
+   "story": 23
+  },
+  {
+   "id": "8c5bd248eaee",
+   "title": "Fed Rate Rise Looms as Wall Street Rallies | Global Economy , Dec 9",
+   "url": "https://www.riotimesonline.com/global-economy-briefing-december-9-2026/",
+   "publisher": "riotimesonline.com",
+   "published_utc": "2026-12-09T06:30:00Z",
+   "story": 24
+  },
+  {
+   "id": "c8aa4b3e4e54",
+   "title": "Update : China CPI up 0 . 6 pct in November",
+   "url": "http://www.shanghainews.net/news/279492399/update-china-cpi-up-06-pct-in-november",
+   "publisher": "shanghainews.net",
+   "published_utc": "2026-12-09T06:30:00Z",
+   "story": 25
+  },
+  {
+   "id": "f0140feaf1b9",
+   "title": "China supply glut adds to cheaper oil in driving down prices",
+   "url": "https://www.moneycontrol.com/world/china-s-supply-glut-adds-to-cheaper-oil-in-driving-down-prices-article-14099499.html",
+   "publisher": "moneycontrol.com",
+   "published_utc": "2026-12-09T06:30:00Z",
+   "story": 26
+  }
+ ],
+ "stories": [
+  {
+   "story": 0,
+   "k": 1,
+   "first_published": "2026-12-02T00:30:00Z",
+   "titles": [
+    "Stock market today : Live updates"
+   ],
+   "publishers": [
+    "cnbc.com"
+   ]
+  },
+  {
+   "story": 1,
+   "k": 1,
+   "first_published": "2026-12-02T02:30:00Z",
+   "titles": [
+    "Economic growth slows to 1 . 9 per cent in third quarter"
+   ],
+   "publishers": [
+    "abc.net.au"
+   ]
+  },
+  {
+   "story": 2,
+   "k": 1,
+   "first_published": "2026-12-02T03:30:00Z",
+   "titles": [
+    "Gloomy festive season as cost of living goes up , spending power dips"
+   ],
+   "publishers": [
+    "the-star.co.ke"
+   ]
+  },
+  {
+   "story": 3,
+   "k": 1,
+   "first_published": "2026-12-02T04:00:00Z",
+   "titles": [
+    "S . Korea consumer inflation slows for 3rd month to 2 . 7 pct in Nov ."
+   ],
+   "publishers": [
+    "bignewsnetwork.com"
+   ]
+  },
+  {
+   "story": 4,
+   "k": 1,
+   "first_published": "2026-12-02T04:30:00Z",
+   "titles": [
+    "Dow Jones Top Markets Headlines at 9 PM ET : U . S . Stocks Rise on Continued AI Strength | Warren ..."
+   ],
+   "publishers": [
+    "morningstar.com"
+   ]
+  },
+  {
+   "story": 5,
+   "k": 1,
+   "first_published": "2026-12-02T05:30:00Z",
+   "titles": [
+    "Australia GDP : Economy grows but experts warn of storm ahead"
+   ],
+   "publishers": [
+    "geelongadvertiser.com.au"
+   ]
+  },
+  {
+   "story": 6,
+   "k": 1,
+   "first_published": "2026-12-02T06:30:00Z",
+   "titles": [
+    "El Nino could cost Brazil 26 bln USD , cut GDP by 1 . 1 pct : study"
+   ],
+   "publishers": [
+    "brazilsun.com"
+   ]
+  },
+  {
+   "story": 7,
+   "k": 1,
+   "first_published": "2026-12-04T02:30:00Z",
+   "titles": [
+    "Delhi notifies new wage rules"
+   ],
+   "publishers": [
+    "hindustantimes.com"
+   ]
+  },
+  {
+   "story": 8,
+   "k": 1,
+   "first_published": "2026-12-04T02:30:00Z",
+   "titles": [
+    "Dave Ramsey Just Told a 24 - Year - Old With $250 , 000 Saved to Relax , Super Nerd and Showed Him This $33 Million Number . Here Is What It Is Worth in Today Dollars"
+   ],
+   "publishers": [
+    "247wallst.com"
+   ]
+  },
+  {
+   "story": 9,
+   "k": 1,
+   "first_published": "2026-12-04T02:30:00Z",
+   "titles": [
+    "Cyber Monday Spending Sets $15 . 6B Record Amid Media Blackout"
+   ],
+   "publishers": [
+    "newsbusters.org"
+   ]
+  },
+  {
+   "story": 10,
+   "k": 1,
+   "first_published": "2026-12-04T03:30:00Z",
+   "titles": [
+    "Will the RBA raise rates again ?"
+   ],
+   "publishers": [
+    "brokernews.com.au"
+   ]
+  },
+  {
+   "story": 11,
+   "k": 1,
+   "first_published": "2026-12-04T05:30:00Z",
+   "titles": [
+    "Thai November headline CPI rises 3 . 13 % on year , below forecast"
+   ],
+   "publishers": [
+    "businesstimes.com.sg"
+   ]
+  },
+  {
+   "story": 12,
+   "k": 3,
+   "first_published": "2026-12-04T06:30:00Z",
+   "titles": [
+    "RBI raises repo rate by 50 bps to 6 %, retains calibrated tightening stance",
+    "RBI raises repo rate by 50 bps to 6 %, retains calibrated tightening stance",
+    "RBI raises repo rate by 50 bps to 6 %, retains calibrated tightening stance"
+   ],
+   "publishers": [
+    "zimbabwestar.com",
+    "russiaherald.com",
+    "nigeriasun.com"
+   ]
+  },
+  {
+   "story": 13,
+   "k": 1,
+   "first_published": "2026-12-04T06:30:00Z",
+   "titles": [
+    "RBI Hikes Repo Rate by 50 Basis Points : Key Highlights , Inflation and Home Loan EMI Impact"
+   ],
+   "publishers": [
+    "indiainfoline.com"
+   ]
+  },
+  {
+   "story": 14,
+   "k": 1,
+   "first_published": "2026-12-04T06:30:00Z",
+   "titles": [
+    "RBI MPC : Central bank lifts FY27 inflation forecast to 5 . 3 %, delivers second straight rate hike"
+   ],
+   "publishers": [
+    "businesstoday.in"
+   ]
+  },
+  {
+   "story": 15,
+   "k": 1,
+   "first_published": "2026-12-04T11:00:00Z",
+   "titles": [
+    "PNC 2026 Christmas Price Index Shows Holiday Inflation Has Cooled as Wages Increase | NewsRadio 740 KTRH"
+   ],
+   "publishers": [
+    "ktrh.iheart.com"
+   ]
+  },
+  {
+   "story": 16,
+   "k": 1,
+   "first_published": "2026-12-04T11:00:00Z",
+   "titles": [
+    "Fed interest rate outlook set to test US stock market rebound"
+   ],
+   "publishers": [
+    "aol.com"
+   ]
+  },
+  {
+   "story": 17,
+   "k": 1,
+   "first_published": "2026-12-06T04:15:00Z",
+   "titles": [
+    "Support rising for holiday traditions on Vancouver Island , as spending falls"
+   ],
+   "publishers": [
+    "cheknews.ca"
+   ]
+  },
+  {
+   "story": 18,
+   "k": 1,
+   "first_published": "2026-12-06T04:15:00Z",
+   "titles": [
+    "Reality of rising COL vs growth"
+   ],
+   "publishers": [
+    "sundaytimes.lk"
+   ]
+  },
+  {
+   "story": 19,
+   "k": 1,
+   "first_published": "2026-12-06T16:00:00Z",
+   "titles": [
+    "Israel electricity prices to rise by 2 . 17 % in January 2027"
+   ],
+   "publishers": [
+    "jpost.com"
+   ]
+  },
+  {
+   "story": 20,
+   "k": 1,
+   "first_published": "2026-12-07T11:45:00Z",
+   "titles": [
+    "Distilleries say tax rises forcing them to change how they work"
+   ],
+   "publishers": [
+    "aol.com"
+   ]
+  },
+  {
+   "story": 21,
+   "k": 1,
+   "first_published": "2026-12-08T17:15:00Z",
+   "titles": [
+    "Taiwan News Quick Take - Taipei Times"
+   ],
+   "publishers": [
+    "taipeitimes.com"
+   ]
+  },
+  {
+   "story": 22,
+   "k": 1,
+   "first_published": "2026-12-08T17:15:00Z",
+   "titles": [
+    "The Fed is expected to raise interest rates on Wednesday . How many more hikes could follow in 2027 ?"
+   ],
+   "publishers": [
+    "cbsnews.com"
+   ]
+  },
+  {
+   "story": 23,
+   "k": 1,
+   "first_published": "2026-12-09T06:30:00Z",
+   "titles": [
+    "Brazil Stocks Face Rate Decision After Six Falls"
+   ],
+   "publishers": [
+    "riotimesonline.com"
+   ]
+  },
+  {
+   "story": 24,
+   "k": 1,
+   "first_published": "2026-12-09T06:30:00Z",
+   "titles": [
+    "Fed Rate Rise Looms as Wall Street Rallies | Global Economy , Dec 9"
+   ],
+   "publishers": [
+    "riotimesonline.com"
+   ]
+  },
+  {
+   "story": 25,
+   "k": 1,
+   "first_published": "2026-12-09T06:30:00Z",
+   "titles": [
+    "Update : China CPI up 0 . 6 pct in November"
+   ],
+   "publishers": [
+    "shanghainews.net"
+   ]
+  },
+  {
+   "story": 26,
+   "k": 1,
+   "first_published": "2026-12-09T06:30:00Z",
+   "titles": [
+    "China supply glut adds to cheaper oil in driving down prices"
+   ],
+   "publishers": [
+    "moneycontrol.com"
+   ]
+  }
+ ]
+}

@@ -167,6 +167,22 @@
     }
     return { totalLlr: total, naiveLlr: naive, doubleCount: naive - total, groups: out };
   }
+  function newsEvidence(items, rhoStory, rhoBetween, alreadyPriced) { // items: [{story, llr}] with llr null when not assessed (pmpe.news.news_evidence after clustering)
+    rhoStory = rhoStory === undefined ? 0.9 : rhoStory; rhoBetween = rhoBetween || 0; alreadyPriced = alreadyPriced || 0;
+    const byStory = new Map();
+    items.forEach((it) => { if (!byStory.has(it.story)) byStory.set(it.story, []); byStory.get(it.story).push(it); });
+    const stories = [], level2 = []; let naive = 0;
+    for (const [s, its] of byStory) {
+      const llrs = its.map((x) => x.llr).filter((x) => x != null && isFinite(x)), k = llrs.length;
+      const r = k ? groupedEvidence(llrs.map((x) => ({ llr: x, group: "story", rho: rhoStory }))) : { totalLlr: 0, naiveLlr: 0 };
+      naive += r.naiveLlr;
+      stories.push({ story: s, k: its.length, kAssessed: k, sumLlr: r.naiveLlr, adjustedLlr: r.totalLlr, effectiveItems: k ? k / (1 + (k - 1) * rhoStory) : 0 });
+      if (k) level2.push({ llr: r.totalLlr, group: "news", rho: rhoBetween });
+    }
+    const top = level2.length ? groupedEvidence(level2) : { totalLlr: 0, naiveLlr: 0 };
+    return { naiveLlr: naive, storyLlr: top.naiveLlr, newsLlr: top.totalLlr, doubleCount: naive - top.totalLlr,
+      incrementalLlr: (1 - alreadyPriced) * top.totalLlr, nStoriesAssessed: level2.length, stories };
+  }
 
   // ------------------------------------------------------------------ markets, fees, sizing
   function kalshiFee(price, contracts, rate) { rate = rate === undefined ? 0.07 : rate; if (rate <= 0 || contracts <= 0) return 0; return Math.ceil(rate * contracts * price * (1 - price) * 100 - 1e-9) / 100; }
@@ -258,9 +274,9 @@
 
   const PMPE = { expit, logit, normCdf, normPdf, normPpf, lgamma, lbeta, betainc, betaincinv, bayesBinary, posteriorPath, betaPosterior, betaPdf,
     brier, logLoss, murphy, wilson, expectedScore, entropyBits, binaryKL, solve, inverse, matMul, cholesky,
-    linearPool, logPool, extremize, naiveBayes, dependenceWeights, dependenceAdjusted, equicorrelatedWeight, effectiveSources, groupedEvidence,
+    linearPool, logPool, extremize, naiveBayes, dependenceWeights, dependenceAdjusted, equicorrelatedWeight, effectiveSources, groupedEvidence, newsEvidence,
     kalshiFee, kellyFraction, kellyGrowth, sizePosition, compareToMarket, thresholdProb, devig,
-    matPow, stationary, absorbing, hittingProb, bnJoint, bnQuery, mulberry32, correlatedBinaries, portfolioPnl, version: "1.0.0" };
+    matPow, stationary, absorbing, hittingProb, bnJoint, bnQuery, mulberry32, correlatedBinaries, portfolioPnl, version: "1.1.0" };
   if (typeof module !== "undefined" && module.exports) module.exports = PMPE;
   root.PMPE = PMPE;
 })(typeof window !== "undefined" ? window : globalThis);

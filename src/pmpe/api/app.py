@@ -12,7 +12,7 @@ import numpy as np
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-from .. import MODEL_VERSION, __version__
+from .. import MODEL_VERSION, __version__, news
 from ..core import aggregation as ag
 from ..core.bayes import BetaBinomial
 from ..core.sizing import RiskLimits
@@ -144,6 +144,29 @@ def evidence(req: EvidenceRequest):
     lp = logit(req.prior)
     res["posterior_adjusted"] = float(expit(lp + res["total_llr"]))
     res["posterior_naive"] = float(expit(lp + res["naive_llr"]))
+    return _clean(res)
+
+
+class NewsRequest(BaseModel):
+    items: list[dict]
+    as_of: str | None = None
+    prior: float | None = Field(None, gt=0, lt=1)
+    market_mid: float | None = Field(None, gt=0, lt=1)
+    already_priced: float | None = Field(None, ge=0, le=1)
+    rho_story: float = Field(0.9, ge=0, le=1)
+    rho_between: float = Field(0.0, ge=0, le=1)
+    threshold: float = Field(0.6, gt=0, le=1)
+
+
+@app.post("/news/combine")
+def news_combine(req: NewsRequest):
+    """News items (title, published_utc, lr / llr / p_e_yes+p_e_no) -> point-in-time filter, stories, posterior."""
+    try:
+        res = news.combine(req.items, as_of=req.as_of, prior=req.prior, market_mid=req.market_mid,
+                           already_priced=req.already_priced, rho_story=req.rho_story, rho_between=req.rho_between,
+                           threshold=req.threshold)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
     return _clean(res)
 
 

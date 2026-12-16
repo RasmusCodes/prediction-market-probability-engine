@@ -54,8 +54,18 @@ hashes with their anchoring time.
 ## web/data/terminal_data.json {#terminal-data}
 
 Top-level keys `generated_utc`, `model_version`, `recession`, `earnings`, `macro`, `info`, `synthetic` (each with the
-tables above, `summary` and `manifest`), `ledger` (`records`, `verify`, `summary`) and `bayesnet` (the illustrative
-network and its variable-elimination trace). `terminal_data.js` holds the same object as `window.PMPE_DATA`.
+tables above, `summary` and `manifest`), `ledger` (`records`, `verify`, `summary`), `venues` (study V tables and the ledger comparison), `news` (the
+news example below) and `bayesnet` (the illustrative network and its variable-elimination trace). `terminal_data.js` holds the same object as `window.PMPE_DATA`.
+
+## News items (`pmpe.news-items/1`) {#news-items}
+
+Written by `python -m pmpe.news fetch`: `source` (`gdelt`, `rss`, or `file` for a bare JSON list of items), `query`,
+`window`, `fetched` (URL, retrieval time, SHA-256, bytes, terms), `n_fetched` and `items`, each with `id` (the first
+12 hex digits of the SHA-1 of URL and title), `title`, `url`, `publisher`, `published_utc` (for GDELT, when it first
+saw the article), `source`, `query`, `raw_sha256`, and optionally a reader's score as `lr`, `llr` or `p_e_yes` with
+`p_e_no`. `results/news/example.json`, the terminal's example, holds `event` (the ledger forecast), `source`,
+`query`, `window`, `fetched`, `point_in_time` (kept and dropped counts), `dropped_examples`, `threshold`,
+`already_priced_default`, `items` (id, title, url, publisher, published_utc, story) and `stories`.
 
 ## Platform files
 

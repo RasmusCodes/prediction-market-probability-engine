@@ -14,7 +14,7 @@
                                    +--> pmpe.ledger   (append-only hash chain)  <-- pmpe.live (forecast / resolve)
                                    +--> pmpe.export   (web bundle, platform metadata) --> web/, project.json, rts.yaml
                                    +--> pmpe.api      (FastAPI)       pmpe.cli (`pmpe ...`)
-   web/pmpe.js (JS port of the core, 61 parity checks) + web/terminal.js (ten-tab research terminal)
+   web/pmpe.js (JS port of the core, 62 parity checks) + web/terminal.js (ten-tab research terminal)
 ```
 
 ## Principles
@@ -28,7 +28,7 @@
   before the decision time and refit models walk-forward.
 * **Results are append-only.** Each study writes a manifest with code commit, source hash and input hashes; the live
   forecast ledger is a hash chain anchored in the public Git history.
-* **One maths engine, two languages.** `web/pmpe.js` reproduces the Python numbers (61 golden values, tolerance down to
+* **One maths engine, two languages.** `web/pmpe.js` reproduces the Python numbers (62 golden values, tolerance down to
   1e-15), so the browser terminal is a faithful view of the engine, not a separate model.
 
 ## Package map
@@ -56,6 +56,7 @@
 | `research/` | `common` (source maps, out-of-fold aggregation, scores, DM tables, manifests), studies `recession`, `earnings`, `macro_markets`, `venues`, `market_info`, `synthetic` |
 | `ledger/` | append-only hash-chained ledger: forecasts, resolutions, voids, notes; verify, score, anchor |
 | `live.py` | live forecasts for open Kalshi macro markets and their resolution |
+| `news.py` | public news as evidence: GDELT and RSS headlines with provenance, point-in-time filter, stories by title words, discounts for copies, related stories and the market price |
 | `export/` | `web` (terminal data bundle), `platform` (project.json, rts.yaml, rts_experiments.json, qros manifests) |
 | `api/app.py`, `cli.py` | HTTP API and command line |
 

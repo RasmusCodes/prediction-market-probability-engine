@@ -6,7 +6,8 @@ terms note), and `data/raw/FETCH_LOG.jsonl` lists every download. Each study's `
 every input it read. What the repository does contain: aggregated results, the recession panel built from public
 sources (`results/recession/`), and the live ledger (each forecast with the single market quote it was compared with;
 `results/venues/ledger_polymarket.csv` adds Polymarket's price for the same proposition where one matches, refreshed
-by the daily ledger job).
+by the daily ledger job), and one news example (`results/news/example.json`: titles, links, publishers and times of
+the headlines before one ledger forecast, never article text).
 
 ## Sources
 
@@ -14,6 +15,7 @@ by the daily ledger job).
 |---|---|---|---|---|
 | Settled Kalshi markets and hourly/daily candles | Kalshi public API (`api.elections.kalshi.com/trade-api/v2`) | studies M and I, live ledger | `pmpe collect kalshi` (about 16,000 requests at 4/s; resumable per series) | aggregates only; ledger quotes |
 | Polymarket US-macro events (CPI, core CPI, payrolls, unemployment, GDP, FOMC) and price history | Gamma API (`gamma-api.polymarket.com/events?series_id=`), data-api (`data-api.polymarket.com/v2/prices-history`, three-hour buckets); CLOB `/book` and `/midpoint` for the price check only | study V, ledger comparison | `pmpe collect polymarket --events --prices` (read-only, no key; about 800 requests at 4/s; resumable) and `--check-prices 30`; `pmpe live daily` refreshes the events and the new ledger windows every day (about 10-60 requests) | aggregates only; one price per matched ledger forecast |
+| News headlines (title, link, publisher, time) | GDELT DOC 2.0 API (`api.gdeltproject.org/api/v2/doc/doc`, `mode=artlist`); any RSS 2.0 or Atom feed (agency press releases, publishers' feeds) | public-news evidence (`pmpe.news`), the terminal's news example | `python -m pmpe.news fetch gdelt --query ... --start ... --end ...` or `fetch rss --url ...` (no key; GDELT asks for at most one request every five seconds and answers HTTP 429 when asked faster) | titles, links and times for one example; never article text |
 | NBER business-cycle dates | `data.nber.org/data/cycles/business_cycle_dates.json` | study R target | `pmpe collect macro` | derived quarterly target |
 | SPF anxious index | Philadelphia Fed `anxious_index_chart.xlsx` | study R source | `pmpe collect macro` | derived panel |
 | SPF release dates | Philadelphia Fed `spf-release-dates.txt` | study R information set | `pmpe collect macro` | no |
@@ -88,6 +90,17 @@ Save them as `ibes_statsumu.parquet` and `ibes_actu.parquet`. Panel built for st
   bucket before that boundary (3.5 hours old for a 15:30 UTC forecast, 5.7 hours for 14:42 UTC) whenever the window is
   downloaded. The daily job downloads a forecast's window once the forecast is 6 hours old, when that bucket is
   certainly final; until then its row in `results/venues/ledger_polymarket.csv` is `pending`.
+* **GDELT does not keep to the requested window.** Asked for English articles matching `"consumer price index"` up to
+  the time of ledger forecast 67 (2026-12-09 15:30 UTC), it returned 57 articles, 28 of them first seen at or after that
+  time, some reporting the November CPI result. `pmpe.news.point_in_time` keeps only items published strictly before
+  the forecast time and drops undated ones; every news input goes through it after the download.
+* **GDELT times and titles.** An article's time is `seendate`, when GDELT first saw it (GDELT updates every 15
+  minutes), not the publisher's own time stamp. Titles are stored tokenized (`2 . 7 pct`, `6 %,`); they are kept as
+  given, and the terminal closes the gaps only for display.
+* **Syndicated copies.** One report appears on several sites under the same title (three copies of one Reserve Bank of
+  India story in the example). Titles reduced to their content words join one story when their Jaccard similarity is
+  at least 0.6, and the copies are discounted as correlated evidence. Different reports of one event stay separate
+  stories; the correlation between stories covers that overlap.
 
 ## Rebuilding everything
 
@@ -101,6 +114,7 @@ pmpe collect polymarket --events --prices   # Polymarket macro events + price wi
 pmpe study venues                      # results/venues (study V) + the ledger comparison
 pmpe study info                        # results/market_info
 pmpe study synthetic --reps 50         # results/synthetic (long: hours on 4 workers)
+python scripts/make_news_example.py   # results/news/example.json (GDELT; cached after the first download)
 pmpe export web && pmpe export platform
 python scripts/make_figures.py && python scripts/make_golden.py
 ```

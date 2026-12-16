@@ -80,6 +80,18 @@ def main():
              {"llr": -0.3, "group": None}]
     g = ag.grouped_evidence_llr(items)
     add("groupedEvidence", "groupedEvidence", [items], {"totalLlr": g["total_llr"], "naiveLlr": g["naive_llr"]})
+    from pmpe import news
+    headlines = [{"title": "Fed holds rates steady, signals two cuts in 2027", "llr": 0.4},
+                 {"title": "Fed holds rates steady, signals two cuts in 2027 - Reuters", "llr": 0.4},
+                 {"title": "Fed holds rates steady and signals two cuts in 2027", "lr": 1.5},
+                 {"title": "Retail sales fall for a second month", "p_e_yes": 0.3, "p_e_no": 0.5},
+                 {"title": "Oil prices jump on supply worries"}]
+    story = news.cluster_stories(headlines, 0.6)
+    ne = news.news_evidence(headlines, rho_story=0.8, rho_between=0.2, already_priced=0.9)
+    add("newsEvidence", "newsEvidence",
+        [[{"story": s, "llr": news.item_llr(h)} for h, s in zip(headlines, story)], 0.8, 0.2, 0.9],
+        {"naiveLlr": ne["naive_llr"], "storyLlr": ne["story_llr"], "newsLlr": ne["news_llr"],
+         "incrementalLlr": ne["incremental_llr"]})
 
     fee = KalshiFee()
     for price, n in [(0.5, 1), (0.5, 100), (0.1, 1), (0.97, 10), (0.33, 7)]:

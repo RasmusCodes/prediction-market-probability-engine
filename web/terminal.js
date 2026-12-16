@@ -1070,6 +1070,90 @@
     const d = $('#pe-bn-dag', el);
     if (!SVGS.find((s) => s.el === d)) svgDraw('evidence', d, drawDag); else drawDag(d);
   }
+  // ------------------------------------------------------------------ public news as evidence (results/news/example.json)
+  const NW = D.news && Array.isArray(D.news.items) ? D.news : null;
+  const NW_LR = [[1 / 3, '1/3'], [0.5, '1/2'], [2 / 3, '2/3'], [1, '1'], [1.5, '1.5'], [2, '2'], [3, '3']];
+  const nwPhiDefault = (base) => (base === 'market' ? num(get(NW, 'already_priced_default', 0.95), 0.95) : 0);
+  S.nw = { lr: {}, base: 'market', rs: 0.9, rb: 0, phi: nwPhiDefault('market') };
+  // GDELT stores titles tokenized ("2 . 7 pct", "6 %,"); close the gaps for display only (downloads keep the stored text)
+  const tidy = (t) => String(t || '').replace(/\s+([.,:;?!%)])/g, '$1').replace(/([($])\s+/g, '$1').replace(/(\d)\.\s+(\d)/g, '$1.$2').replace(/(\d),\s+(\d{3})\b/g, '$1,$2');
+  const nwLink = (it) => (/^https?:\/\//i.test(it.url || '') ? `<a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">${esc(it.publisher || it.url)}</a>` : esc(it.publisher || ''));
+  const nwLrOf = (story) => num(S.nw.lr[story], 1);
+  function nwStories() { // stories in order of first appearance, each with its copies
+    const m = new Map();
+    NW.items.forEach((it) => { if (!m.has(it.story)) m.set(it.story, []); m.get(it.story).push(it); });
+    return Array.from(m, ([story, items]) => ({ story, items }));
+  }
+  function nwCompute() { // LR 1 = says nothing about the question: not assessed, no weight (as in pmpe.news)
+    const ev = NW.event || {}, base = S.nw.base === 'model' ? num(ev.model_p, NaN) : num(ev.market_mid, NaN);
+    const items = NW.items.map((it) => { const lr = nwLrOf(it.story); return { story: it.story, llr: lr === 1 ? null : Math.log(lr) }; });
+    const r = P.newsEvidence(items, S.nw.rs, S.nw.rb, S.nw.phi), lb = P.logit(base);
+    return Object.assign(r, { base, naive: P.expit(lb + r.naiveLlr), once: P.expit(lb + r.newsLlr), post: P.expit(lb + r.incrementalLlr), nScored: items.filter((x) => x.llr != null).length });
+  }
+  function nwUpdate(el) {
+    const r = nwCompute(), ev = NW.event || {}, market = S.nw.base === 'market';
+    $('#pe-nw-rs-v', el).textContent = fx(S.nw.rs, 2);
+    $('#pe-nw-rb-v', el).textContent = fx(S.nw.rb, 2);
+    $('#pe-nw-phi-v', el).textContent = fx(S.nw.phi, 2);
+    $$('[data-nwbase]', el).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.nwbase === S.nw.base)));
+    $('#pe-nw-out', el).innerHTML = `<div class="pe-kpis">${[
+      kpi('Start', pct(r.base, 1), market ? `market mid (bid ${cents(ev.bid, 0)} / ask ${cents(ev.ask, 0)})` : 'model forecast in the ledger'),
+      kpi('Every copy counted', pct(r.naive, 1), r.nScored ? `Σλ ${sgn(r.naiveLlr, 3)} from ${r.nScored} scored headline${r.nScored === 1 ? '' : 's'}` : 'no story scored yet'),
+      kpi('Copies counted once', pct(r.once, 1), `λ ${sgn(r.newsLlr, 3)} from ${r.nStoriesAssessed} scored stor${r.nStoriesAssessed === 1 ? 'y' : 'ies'}`),
+      kpi(market ? 'After the market overlap' : 'Posterior', pct(r.post, 1), `${pct(1 - S.nw.phi, 0)} of λ is new: ${sgn(r.incrementalLlr, 3)}`)].join('')}</div>`;
+    r.stories.forEach((s) => {
+      const a = $(`#pe-nw-sum-${s.story}`, el), b = $(`#pe-nw-adj-${s.story}`, el);
+      if (a) { a.textContent = s.kAssessed ? sgn(s.sumLlr, 3) : '–'; a.className = s.kAssessed ? cls(s.sumLlr) : ''; }
+      if (b) { b.textContent = s.kAssessed ? sgn(s.adjustedLlr, 3) : '–'; b.className = s.kAssessed ? cls(s.adjustedLlr) : ''; }
+    });
+  }
+  const nwSyncSelects = (el) => $$('[data-nwlr]', el).forEach((s) => { s.value = String(nwLrOf(s.dataset.nwlr)); });
+  function nwDownload(fmt) { // the JSON is an items file for `python -m pmpe.news combine`, which reproduces these numbers
+    const r = nwCompute(), ev = NW.event || {};
+    const items = NW.items.map((it) => { const lr = nwLrOf(it.story), o = Object.assign({}, it); if (lr !== 1) o.lr = lr; return o; });
+    const prov = Object.assign(provenance('news'), { dataset: 'pmpe_news_evidence', news_source: NW.source || '', news_query: NW.query || '',
+      news_url: get(NW, 'fetched.url', ''), news_retrieved_utc: get(NW, 'fetched.retrieved_utc', ''), news_sha256: get(NW, 'fetched.sha256', ''),
+      news_terms: get(NW, 'fetched.terms', ''), event: ev.ticker || '', ledger_seq: ev.seq, as_of: ev.as_of || '' });
+    if (fmt === 'csv') {
+      const pc = {};
+      Object.keys(prov).forEach((k) => { pc['_' + k] = prov[k]; });
+      saveFile('pmpe_news_evidence.csv', toCSV(items.map((it) => Object.assign({ story: it.story, published_utc: it.published_utc, publisher: it.publisher, title: it.title, url: it.url, lr: it.lr == null ? 1 : it.lr, id: it.id }, pc)), Object.keys(pc)), 'text/csv');
+      return;
+    }
+    const start = S.nw.base === 'model' ? `--prior ${r.base}` : `--market-mid ${r.base}`;
+    saveFile('pmpe_news_evidence.json', JSON.stringify({ schema: 'pmpe.news-items/1', provenance: prov,
+      settings: { as_of: ev.as_of, start: r.base, start_kind: S.nw.base === 'model' ? 'model forecast' : 'market mid', rho_story: S.nw.rs, rho_between: S.nw.rb, already_priced: S.nw.phi, threshold: NW.threshold },
+      reproduce: `python -m pmpe.news combine pmpe_news_evidence.json --as-of ${ev.as_of} ${start} --already-priced ${S.nw.phi} --rho-story ${S.nw.rs} --rho-between ${S.nw.rb} --threshold ${NW.threshold}`,
+      result: { naive_llr: r.naiveLlr, story_llr: r.storyLlr, news_llr: r.newsLlr, incremental_llr: r.incrementalLlr, posterior_naive: r.naive, posterior_without_market_discount: r.once, posterior: r.post },
+      items }, null, 2), 'application/json');
+  }
+  function nwCard() {
+    if (!NW) return `<section class="pe-card">${head('Public news as evidence', ['descriptive', 'computed'])}<p class="pe-note">The news example is not in this data bundle.</p></section>`;
+    const ev = NW.event || {}, pit = NW.point_in_time || {}, st = nwStories(), dropped = NW.dropped_examples || [];
+    const big = st.reduce((a, b) => (b.items.length > a.items.length ? b : a), st[0] || { story: 0, items: [] });
+    const settled = String(ev.settlement || '').replace(/(^|\s)-(\d)/g, '$1' + MINUS + '$2');
+    return `
+<section class="pe-card" id="pe-news">
+  ${head('Public news as evidence', ['descriptive', 'computed'], `<span class="pe-dl"><button type="button" class="pe-btn pe-btn--sm" data-nwdl="csv">CSV</button><button type="button" class="pe-btn pe-btn--sm" data-nwdl="json">JSON</button></span>`)}
+  <p class="pe-note pe-card__note">Real headlines from the ${esc(NW.source || 'news search')} for <code>${esc(NW.query || '')}</code>, fetched ${esc(utc(get(NW, 'fetched.retrieved_utc', '')))}, as they stood before live-ledger forecast #${esc(ev.seq)}: <b>${esc(ev.question || ev.ticker || '')}</b> (<code>${esc(ev.ticker || '')}</code>), recorded ${esc(utc(ev.as_of))}. Only titles, links, publishers and times are stored. Score a story with a likelihood ratio LR = P(story | YES) / P(story | NO); LR 1 means it says nothing about the question and gives it no weight. The copies of one story count as k / (1 + (k − 1)ρ) items and the stories as one group with correlation ρ between them. When the market price is the start, only the share 1 − φ of the news is new, because the price already reflects public news (<code>PMPE.newsEvidence</code>, the port of <code>pmpe.news</code>).</p>
+  <div class="pe-kpis">${[
+    kpi('Headlines fetched', int(pit.n_fetched), `search window from ${esc(utc((NW.window || [])[0]))}`),
+    kpi('Published before the forecast', int(pit.kept), 'the only ones used'),
+    kpi('Dropped as too late', int(pit.dropped_published_at_or_after), `published at or after ${esc(utc(pit.as_of))}${pit.dropped_undated ? `; ${int(pit.dropped_undated)} undated` : ''}`, pit.dropped_published_at_or_after ? 'neg' : ''),
+    kpi('Stories', int(st.length), big.items.length > 1 ? `largest: ${big.items.length} copies of one report` : 'no story has copies')].join('')}</div>
+  ${dropped.length ? `<details><summary class="pe-note">Headlines the point-in-time filter dropped (${int(dropped.length)} of ${int(pit.dropped_published_at_or_after)} shown)</summary>
+  <div class="pe-table-wrap"><table class="pe-table"><thead><tr><th class="txt">Published (UTC)</th><th class="txt">Headline</th><th class="txt">Publisher</th></tr></thead><tbody>${dropped.map((d) => `<tr><td class="txt mono">${esc(utc(d.published_utc).replace(/ UTC$/, ''))}</td><td class="txt wrap">${esc(tidy(d.title))}</td><td class="txt">${nwLink(d)}</td></tr>`).join('')}</tbody></table></div>
+  <p class="pe-note">The search asked for articles up to the forecast time and still returned these; some report the result. Without the filter they would leak the answer into the forecast.</p></details>` : ''}
+  <div class="pe-toolbar"><span class="pe-label">Start from</span>${seg('nwbase', [['market', `market mid ${pct(ev.market_mid, 1)}`], ['model', `model ${pct(ev.model_p, 1)}`]], S.nw.base)}${big.items.length > 1 ? `<button type="button" class="pe-btn" data-nwdemo="${big.story}">Example: score the ${big.items.length} copies of story ${big.story + 1} at LR 2</button>` : ''}<button type="button" class="pe-btn" data-nwreset="1">Set every story to LR 1</button></div>
+  <div class="pe-sliders">${slider('nw-rs', 'ρ between copies of a story', 0, 1, 0.05, S.nw.rs)}${slider('nw-rb', 'ρ between stories', 0, 1, 0.05, S.nw.rb)}${slider('nw-phi', 'φ, share already in the start price', 0, 1, 0.01, S.nw.phi)}</div>
+  <div id="pe-nw-out"></div>
+  <div class="pe-table-wrap"><table class="pe-table pe-edit"><thead><tr><th>Story</th><th class="txt">First seen (UTC)</th><th class="txt">Headline and publishers</th><th>Copies</th><th>LR</th><th title="Sum of ln LR over the copies">Σλ, every copy</th><th title="After the correlation between copies">λ, copies once</th></tr></thead><tbody>${st.map(({ story, items }) => {
+    const t = items.map((it) => it.published_utc).filter(Boolean).sort()[0], lr = nwLrOf(story);
+    return `<tr><td>${story + 1}</td><td class="txt mono">${esc(utc(t).replace(/ UTC$/, ''))}</td><td class="txt wrap">${esc(tidy(items[0].title))}<br><small>${items.map(nwLink).join(' · ')}</small></td><td>${items.length}</td><td><select data-nwlr="${story}" style="min-width:4.5em" aria-label="Likelihood ratio for story ${story + 1}">${NW_LR.map(([v, l]) => `<option value="${v}"${Math.abs(v - lr) < 1e-9 ? ' selected' : ''}>${l}</option>`).join('')}</select></td><td id="pe-nw-sum-${story}">–</td><td id="pe-nw-adj-${story}">–</td></tr>`;
+  }).join('')}</tbody></table></div>
+  <p class="pe-note">Most of these headlines are not about US CPI: a keyword search also returns other countries' price indices, foreign central-bank decisions and general market news, and LR 1 is the right score for those. Copies are merged only when their titles nearly match, so different reports of one event stay separate stories; ρ between stories is the dial for that overlap. The default φ = ${fx(nwPhiDefault('market'), 2)} comes from study M, where public nowcasts kept a weight of about 0.05 next to Kalshi prices; no study here measures φ for news. This contract settled ${num(ev.outcome, NaN) >= 0.5 ? 'YES' : 'NO'} (${esc(settled)}); one event cannot show whether scoring headlines helps.</p>
+</section>`;
+  }
   RENDER.evidence = function (el) {
     const net = BN.network, tr = BN.example_trace || {};
     let traceCheck = '';
@@ -1091,6 +1175,7 @@
   <div id="pe-et-tree" class="pe-svgbox"></div>
   <p class="pe-legend"><span><i class="pe-sw" style="background:var(--s1)"></i>λ for H</span><span><i class="pe-sw" style="background:var(--s2)"></i>λ against H</span><span><i class="pe-sw pe-sw--naive"></i>group sum, counted naively</span><span><i class="pe-sw pe-sw--thin" style="background:var(--s1)"></i>group after dependence adjustment</span></p>
 </section>
+${nwCard()}
 <section class="pe-card">
   ${head('Merger-approval Bayesian network', ['illustrative', 'computed'])}
   <p class="pe-note pe-card__note">${esc(BN.label || 'Illustrative network')}. Set any node to yes or no; every marginal is recomputed by exact enumeration.</p>
@@ -1105,6 +1190,26 @@
     etEditor(el);
     updateEvidence(el);
     if (net) updateBN(el);
+    if (NW) {
+      nwUpdate(el);
+      el.addEventListener('input', (e) => {
+        const id = e.target.id;
+        if (id === 'pe-nw-rs') S.nw.rs = num(e.target.value, 0.9);
+        else if (id === 'pe-nw-rb') S.nw.rb = num(e.target.value, 0);
+        else if (id === 'pe-nw-phi') S.nw.phi = num(e.target.value, 0.95);
+        else return;
+        nwUpdate(el);
+      });
+      el.addEventListener('change', (e) => { const d = e.target.dataset && e.target.dataset.nwlr; if (d == null) return; S.nw.lr[d] = num(e.target.value, 1); nwUpdate(el); });
+      el.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.nwbase) { S.nw.base = b.dataset.nwbase; S.nw.phi = nwPhiDefault(S.nw.base); const p = $('#pe-nw-phi', el); if (p) p.value = S.nw.phi; nwUpdate(el); }
+        else if (b.dataset.nwdemo != null) { S.nw.lr = {}; S.nw.lr[b.dataset.nwdemo] = 2; nwSyncSelects(el); nwUpdate(el); }
+        else if (b.dataset.nwreset) { S.nw.lr = {}; nwSyncSelects(el); nwUpdate(el); }
+        else if (b.dataset.nwdl) nwDownload(b.dataset.nwdl);
+      });
+    }
     el.addEventListener('input', (e) => {
       if (e.target.id === 'pe-et-prior') { S.ev.prior = e.target.value; updateEvidence(el); return; }
       const d = e.target.dataset.et;

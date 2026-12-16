@@ -2318,6 +2318,44 @@
    "tol": 1e-10
   },
   {
+   "name": "newsEvidence",
+   "fn": "newsEvidence",
+   "args": [
+    [
+     {
+      "story": 0,
+      "llr": 0.4
+     },
+     {
+      "story": 0,
+      "llr": 0.4
+     },
+     {
+      "story": 0,
+      "llr": 0.4054651081081644
+     },
+     {
+      "story": 1,
+      "llr": -0.5108256237659907
+     },
+     {
+      "story": 2,
+      "llr": null
+     }
+    ],
+    0.8,
+    0.2,
+    0.9
+   ],
+   "expected": {
+    "naiveLlr": 0.6946394843421737,
+    "storyLlr": -0.04718519757054296,
+    "newsLlr": -0.039320997975452465,
+    "incrementalLlr": -0.003932099797545246
+   },
+   "tol": 1e-10
+  },
+  {
    "name": "kalshiFee(0.5,1)",
    "fn": "kalshiFee",
    "args": [
