@@ -76,9 +76,10 @@ def test_platform_metadata_is_consistent():
     # orders exist only in the opt-in execution layer, and the claim names its safe defaults
     assert p["trading"].startswith("opt-in") and "dry-run" in p["trading"] and "--live-confirm" in p["trading"]
     # the advertised `pmpe` command groups are exactly the ones the CLI documents, so neither can drift from the other
-    # (module entry points such as `python -m pmpe.news` are listed as well and are not command groups)
+    # (module entry points such as `python -m pmpe.news` are listed as well and are not command groups). The indent is
+    # optional because Python 3.13+ strips the common indentation of docstrings when compiling.
     from pmpe import cli
-    documented = set(re.findall(r"^\s+pmpe ([a-z-]+)", cli.__doc__, re.M))
+    documented = set(re.findall(r"^[ \t]*pmpe ([a-z-]+)", cli.__doc__, re.M))
     assert {c.split()[1] for c in p["entry_points"]["cli"] if c.startswith("pmpe ")} == documented
     assert {"ingest-evidence", "daemon", "reconcile"} <= documented
     for f in p["qros_manifests"]:
