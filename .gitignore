@@ -15,3 +15,9 @@ dist/
 
 # local-only outputs that embed row-level vendor or venue data
 /results/private/
+
+# secrets and the trading kill switch: never committed (.env.example holds placeholders only)
+.env
+*.pem
+*.key
+/STOP_TRADING

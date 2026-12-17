@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -71,7 +72,15 @@ def test_platform_metadata_is_consistent():
     if not proj.exists():
         pytest.skip("run `pmpe export platform` first")
     p = json.loads(proj.read_text(encoding="utf-8"))
-    assert p["schema"] == "pmpe.project/1" and p["trading"].startswith("none")
+    assert p["schema"] == "pmpe.project/1"
+    # orders exist only in the opt-in execution layer, and the claim names its safe defaults
+    assert p["trading"].startswith("opt-in") and "dry-run" in p["trading"] and "--live-confirm" in p["trading"]
+    # the advertised `pmpe` command groups are exactly the ones the CLI documents, so neither can drift from the other
+    # (module entry points such as `python -m pmpe.news` are listed as well and are not command groups)
+    from pmpe import cli
+    documented = set(re.findall(r"^\s+pmpe ([a-z-]+)", cli.__doc__, re.M))
+    assert {c.split()[1] for c in p["entry_points"]["cli"] if c.startswith("pmpe ")} == documented
+    assert {"ingest-evidence", "daemon", "reconcile"} <= documented
     for f in p["qros_manifests"]:
         q = json.loads((REPO / f).read_text(encoding="utf-8"))
         assert q["schema"] == "qros.run-manifest/1"

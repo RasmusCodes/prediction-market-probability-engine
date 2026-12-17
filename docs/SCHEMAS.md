@@ -51,6 +51,16 @@ Diebold-Mariano comparisons of log loss: `a`, `b`, `units` (time units after agg
 Schema: `schemas/ledger-record.schema.json`. One JSON object per line, hash-chained. `ledger/ANCHORS.md` lists head
 hashes with their anchoring time.
 
+## Research briefs and the evidence ledger (local only)
+
+`data/evidence_inbox/*.json`: schema `schemas/evidence-brief.schema.json` (`pmpe.evidence-brief/1`); required
+`ticker`, `domain`, `p_estimate`, `ci_low`, `ci_high`, `rule_audit_passed` (must be `true`), `rule_notes`, `sources`
+(`url`, `published_utc`, `summary`) and `created_utc`; optional `schema`, `brief_id`, `close_time`. Ingestion writes
+`data/evidence/forecasts.jsonl`, the same ledger-record format as above with `author` `evidence-brief` and
+`extra.kind` `evidence_brief` (the brief's hash and fields, the briefs combined, the aggregation). Orders, fills and
+settlements go to `data/execution/execution.sqlite`; see [EXECUTION.md](EXECUTION.md). Nothing under `data/` is
+committed.
+
 ## web/data/terminal_data.json {#terminal-data}
 
 Top-level keys `generated_utc`, `model_version`, `recession`, `earnings`, `macro`, `info`, `synthetic` (each with the

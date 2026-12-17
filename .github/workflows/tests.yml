@@ -17,8 +17,8 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install
-        run: pip install -e ".[dev,api,compare]"
-      - name: Tests (maths vs libraries, ledger chain, API, platform metadata)
+        run: pip install -e ".[dev,api,compare,exec]"
+      - name: Tests (maths vs libraries, ledger chain, API, platform metadata, evidence and execution layer)
         run: pytest
 
   javascript:

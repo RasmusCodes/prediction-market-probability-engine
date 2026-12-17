@@ -9,6 +9,11 @@
     pmpe live forecast|resolve|verify|anchor|summary [--series ...] [--max-days N] [--dry-run]
     pmpe export web|platform                                terminal data bundle / platform metadata
     pmpe serve [--port 8823]                                FastAPI service (needs the [api] extra)
+    pmpe ingest-evidence <dir> [--offline] [--max-age-hours 24] [--rho 1]
+                                                            research briefs -> evidence ledger (data/evidence/)
+    pmpe daemon [--mode dry-run|semi|auto] [--interval-seconds 300] [--once] [--live-confirm]
+                                                            poll briefs, risk-check, execute, reconcile ([exec] extra)
+    pmpe reconcile [--paper]                                sync orders, fills and P&L into the execution log
 """
 from __future__ import annotations
 
@@ -84,6 +89,15 @@ def main(argv=None) -> int:
         a = ap.parse_args(rest)
         import uvicorn
         uvicorn.run("pmpe.api.app:app", host=a.host, port=a.port)
+    elif group == "ingest-evidence":
+        from .evidence.ingest import main as ingest_evidence
+        return ingest_evidence(rest)
+    elif group == "daemon":
+        from .execution.daemon import main as daemon
+        return daemon(rest)
+    elif group == "reconcile":
+        from .execution.daemon import reconcile_main
+        return reconcile_main(rest)
     else:
         print(__doc__)
         return 2

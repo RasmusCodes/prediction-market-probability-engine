@@ -152,13 +152,17 @@ def write_project(stamp: str, qros_files: list[str]) -> None:
         "description": "Estimates event probabilities from multiple sources (Bayes, dependence-adjusted aggregation), "
                        "compares them with prediction-market prices after spreads and fees, sizes positions under "
                        "explicit risk limits, and tracks calibration in a tamper-evident forecast ledger.",
-        "trading": "none: market access is read-only and no order endpoints exist",
+        "trading": "opt-in and capped: the studies, the HTTP API and the public ledger never trade; pmpe.execution "
+                   "places capped limit orders on Kalshi behind a deterministic risk guard, with dry-run and the demo "
+                   "exchange as defaults (live needs KALSHI_ENV=live plus --live-confirm; see docs/EXECUTION.md)",
         "entry_points": {
             "cli": ["pmpe collect kalshi|macro|polymarket", "pmpe study recession|earnings|macro|info|synthetic [--validate]",
                     "pmpe study venues [--dry-run|--ledger]",
                     "pmpe live forecast|resolve|verify|anchor|summary", "pmpe export web|platform", "pmpe serve",
-                    "python -m pmpe.news fetch|combine"],
-            "python": ["pmpe.core.*", "pmpe.markets.*", "pmpe.ledger.Ledger", "pmpe.research.*", "pmpe.news"],
+                    "pmpe ingest-evidence <dir>", "pmpe daemon [--mode dry-run|semi|auto] [--live-confirm]",
+                    "pmpe reconcile [--paper]", "python -m pmpe.news fetch|combine"],
+            "python": ["pmpe.core.*", "pmpe.markets.*", "pmpe.ledger.Ledger", "pmpe.research.*", "pmpe.evidence.*",
+                       "pmpe.execution.*", "pmpe.news"],
             "http": {"default_port": 8823, "docs": "docs/API.md",
                      "endpoints": ["GET /health", "GET /studies", "GET /studies/{study}", "GET /ledger",
                                    "GET /ledger/verify", "POST /aggregate", "POST /evidence", "POST /bayes/beta",

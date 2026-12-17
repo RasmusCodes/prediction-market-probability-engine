@@ -1,0 +1,13 @@
+# Risk limits for the Kalshi execution layer (pmpe.execution.risk).
+#
+# These values are also hard ceilings in code (HARD_LIMITS in src/pmpe/execution/risk.py). This file can only
+# TIGHTEN them: a looser value, an unknown key or a non-numeric value stops the daemon from starting (fail closed).
+# Nothing at run time (command-line flags, environment variables, briefs) can override a limit.
+
+max_bankroll_usd: 100.0       # capital the system may use; also the Kelly bankroll (less if the account holds less)
+max_position_usd: 10.0        # per ticker: positions at cost + open orders + the new order
+max_open_exposure_usd: 80.0   # all tickers together
+max_daily_loss_usd: 15.0      # stop opening orders once realized P&L since 00:00 UTC reaches -15
+min_edge_after_fees: 0.04     # dollars per contract: p(side) - price - fee (may be raised, never lowered)
+kelly_fraction: 0.25          # fraction of the full-Kelly stake
+limit_orders_only: true       # market orders are always rejected; false is a configuration error

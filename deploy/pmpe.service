@@ -1,0 +1,45 @@
+# systemd unit for the pmpe evidence daemon (sample: adjust User and the paths, then install).
+#
+#   sudo cp deploy/pmpe.service /etc/systemd/system/pmpe.service
+#   sudo systemctl daemon-reload && sudo systemctl enable --now pmpe
+#   journalctl -u pmpe -f                      # follow the log
+#   touch /home/pmpe/prediction-market-probability-engine/STOP_TRADING   # kill switch: no new orders
+#   sudo systemctl stop pmpe                   # SIGTERM: the daemon finishes its current step and exits
+#
+# The unit starts in dry-run. Demo trading: change --mode to auto (KALSHI_ENV=demo in .env). A live pilot needs
+# KALSHI_ENV=live in .env AND --live-confirm below. semi mode needs a terminal, so it cannot run as a service.
+
+[Unit]
+Description=pmpe evidence daemon (Kalshi, capped limit orders)
+Wants=network-online.target
+After=network-online.target time-sync.target
+StartLimitIntervalSec=900
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=pmpe
+Group=pmpe
+WorkingDirectory=/home/pmpe/prediction-market-probability-engine
+# KALSHI_ENV, KALSHI_KEY_ID, KALSHI_PRIVATE_KEY_PATH (see .env.example); keep the key file outside the repository
+EnvironmentFile=/home/pmpe/prediction-market-probability-engine/.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/pmpe/prediction-market-probability-engine/.venv/bin/pmpe daemon --mode dry-run --interval-seconds 300
+KillSignal=SIGTERM
+TimeoutStopSec=90
+Restart=on-failure
+RestartSec=60
+# hardening: read-only system and home; the daemon writes only under data/
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/pmpe/prediction-market-probability-engine/data
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

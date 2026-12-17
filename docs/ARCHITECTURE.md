@@ -12,6 +12,9 @@
    montecarlo, sizing, special,    +--> pmpe.markets  (contracts & fees, implied probabilities, model vs market,
    stats                           |        read-only Kalshi and Polymarket clients)
                                    +--> pmpe.ledger   (append-only hash chain)  <-- pmpe.live (forecast / resolve)
+                                   |        ^-- pmpe.evidence (research briefs -> data/evidence/forecasts.jsonl)
+                                   |              --> pmpe.execution (risk guard, capped Kalshi orders, reconcile,
+                                   |                  daemon; opt-in, dry-run and the demo exchange by default)
                                    +--> pmpe.export   (web bundle, platform metadata) --> web/, project.json, rts.yaml
                                    +--> pmpe.api      (FastAPI)       pmpe.cli (`pmpe ...`)
    web/pmpe.js (JS port of the core, 62 parity checks) + web/terminal.js (ten-tab research terminal)
@@ -22,8 +25,10 @@
 * **From first principles.** Every algorithm in `pmpe.core` is written with NumPy (and SciPy only for generic
   optimisation or distribution tails); the special functions (normal CDF and quantile, log-gamma, incomplete beta) are
   our own. Each is tested against a trusted library and against synthetic cases with known answers.
-* **Read-only markets.** The Kalshi client calls public market-data endpoints only. No order endpoint exists anywhere in
-  the code; the comparison layer computes expected value and sizes, it never trades.
+* **Read-only research.** The studies, the live ledger and the clients in `pmpe.markets` call public market-data
+  endpoints only; the comparison layer computes expected value and sizes, it never trades. Orders exist only in the
+  opt-in `pmpe.execution` layer, behind a deterministic risk guard with hard limits that configuration can only
+  tighten, in dry-run mode and against Kalshi's demo exchange unless told otherwise ([EXECUTION.md](EXECUTION.md)).
 * **Point-in-time discipline.** Every input carries the date it became knowable; studies join only what was published
   before the decision time and refit models walk-forward.
 * **Results are append-only.** Each study writes a manifest with code commit, source hash and input hashes; the live
@@ -59,6 +64,11 @@
 | `news.py` | public news as evidence: GDELT and RSS headlines with provenance, point-in-time filter, stories by title words, discounts for copies, related stories and the market price |
 | `export/` | `web` (terminal data bundle), `platform` (project.json, rts.yaml, rts_experiments.json, qros manifests) |
 | `api/app.py`, `cli.py` | HTTP API and command line |
+| `evidence/schema.py`, `evidence/ingest.py` | strict research-brief schema; ingestion: validation, market lookup, per-ticker dependence-adjusted Bayes, evidence ledger |
+| `execution/risk.py` | deterministic pre-trade risk guard: hard limits, kill switch, duplicate and opposing orders |
+| `execution/auth.py`, `execution/kalshi_exec.py` | Kalshi request signing (RSA-PSS, Ed25519); market data, order sizing, dry-run/semi/auto submission, account state, reconciliation |
+| `execution/store.py`, `execution/daemon.py` | SQLite execution log linked to the evidence ledger; `pmpe daemon` and `pmpe reconcile` |
+| `paths.py` | where the evidence and execution layers keep their files (`PMPE_HOME`, default the repository root) |
 
 ## Forecasting domains
 

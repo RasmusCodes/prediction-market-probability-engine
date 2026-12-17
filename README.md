@@ -10,7 +10,9 @@ production library.
 **Terminal:** `web/index.html` (also embedded on the project page) · **Tutorial:** [docs/tutorial](docs/tutorial/README.md) ·
 **Results:** [docs/RESULTS.md](docs/RESULTS.md)
 
-Nothing here trades. Market access is read-only, and no strategy tested showed an edge after costs out of sample.
+The studies and the live ledger never trade: their market access is read-only, and no strategy tested showed an edge
+after costs out of sample. A separate, opt-in layer ([below](#evidence-briefs-and-capped-execution)) turns research
+briefs into capped Kalshi limit orders; it starts in dry-run mode against Kalshi's demo exchange.
 
 ## What it does
 
@@ -59,8 +61,8 @@ Full tables, deviations from the pre-registration and limitations: [docs/RESULTS
 Python 3.10+:
 
 ```
-pip install -e ".[dev,api,research]"
-pytest                                  # 139 tests: maths vs SciPy/scikit-learn/statsmodels/pgmpy/quantecon, ledger, API
+pip install -e ".[dev,api,research,exec]"
+pytest                                  # maths vs SciPy/scikit-learn/statsmodels/pgmpy/quantecon, ledger, API, execution
 node web/test/parity.mjs                # 62 JavaScript-vs-Python parity checks (or open web/test/parity.html)
 ```
 
@@ -72,7 +74,34 @@ pmpe live forecast --dry-run            # model vs Kalshi for open macro markets
 pmpe live verify                        # check the ledger's hash chain
 ```
 
-Install `pgmpy` and `quantecon` as well to run the two library-comparison tests that otherwise skip.
+Install `pgmpy` and `quantecon` as well to run the two library-comparison tests that otherwise skip. The signing and
+risk-config tests need the `exec` extra (`cryptography`, `PyYAML`) and skip without it.
+
+## Evidence briefs and capped execution
+
+Opt-in, and separate from the studies and the public ledger. Research briefs (JSON; schema
+[`schemas/evidence-brief.schema.json`](schemas/evidence-brief.schema.json), example in `examples/`) dropped into
+`data/evidence_inbox/` are validated strictly: a brief older than 24 hours, or with `rule_audit_passed: false`, is
+rejected with its reasons. Accepted briefs are combined per ticker by dependence-adjusted Bayes and appended to their
+own hash chain, `data/evidence/forecasts.jsonl`; `ledger/forecasts.jsonl` is never written. `pmpe daemon` sizes each
+fresh forecast by fractional Kelly and passes it through a deterministic risk guard whose limits
+(`config/risk_limits.yaml`) can be tightened but never loosened: $100 bankroll, $10 per ticker, $80 open, $15 daily
+loss, 4 cents of edge per contract after fees, quarter Kelly, limit orders only, no duplicate or opposing orders. While a
+file named `STOP_TRADING` exists in the repository root, no new order is placed.
+
+```
+pip install -e ".[exec]"
+pmpe ingest-evidence data/evidence_inbox   # validate briefs, record them (reads public Kalshi market data)
+pmpe daemon --mode dry-run --once          # size and risk-check, record intended orders, send nothing
+pmpe reconcile                             # orders, fills and P&L into data/execution/execution.sqlite
+```
+
+Modes: `dry-run` (the default; needs no key), `semi` (prints a trade ticket and sends only after `y`) and `auto`. Both
+sending modes go to the demo exchange unless `KALSHI_ENV=live` and `--live-confirm` are both given. Orders are
+immediate-or-cancel limit orders at the best price on the book, and a request whose outcome is unknown is never resent.
+Keys come from `KALSHI_KEY_ID` and `KALSHI_PRIVATE_KEY_PATH`, set in the environment or in `.env` (copy
+`.env.example`; both commands read it at start, and the key file must sit outside the repository). Details, the
+systemd unit and what the tests do not cover: [docs/EXECUTION.md](docs/EXECUTION.md).
 
 ## Learn the mathematics
 
@@ -93,8 +122,10 @@ of KL divergences (chapters 5 and 11); the exact five-term Brier decomposition (
 | `src/pmpe/ledger/`, `src/pmpe/live.py` | forecast ledger; live forecasts and resolution |
 | `src/pmpe/news.py` | public news as evidence: GDELT and RSS headlines, point-in-time filter, stories, discounts |
 | `src/pmpe/api/`, `src/pmpe/cli.py`, `src/pmpe/export/` | HTTP API, `pmpe` command, terminal bundle and platform metadata |
+| `src/pmpe/evidence/`, `src/pmpe/execution/` | research-brief schema and ingestion; risk guard, Kalshi order adapter, daemon, reconciliation |
+| `config/`, `deploy/`, `examples/` | risk limits, sample systemd unit, sample research brief |
 | `web/` | `pmpe.js` engine, `terminal.js` interface, data bundle, parity tests |
-| `docs/` | pre-registration, results, tutorial, architecture, data, interfaces, schemas |
+| `docs/` | pre-registration, results, tutorial, architecture, data, interfaces, schemas, execution |
 | `results/` | aggregated outputs and manifests of every study |
 | `ledger/` | `forecasts.jsonl` (live, hash-chained) and `ANCHORS.md` |
 | `schemas/` | JSON schemas for ledger records and experiment manifests |

@@ -4,7 +4,7 @@
  "name": "Prediction-market probability engine",
  "version": "1.0.0",
  "model_version": "pmpe-1.0.0",
- "updated_utc": "2026-12-13T07:03:43Z",
+ "updated_utc": "2026-12-13T20:12:50Z",
  "license": "MIT",
  "repository": "https://github.com/RasmusCodes/prediction-market-probability-engine",
  "homepage": "https://rasmuscodes.github.io/projects/probability-engine/",
@@ -13,7 +13,7 @@
   "JavaScript"
  ],
  "description": "Estimates event probabilities from multiple sources (Bayes, dependence-adjusted aggregation), compares them with prediction-market prices after spreads and fees, sizes positions under explicit risk limits, and tracks calibration in a tamper-evident forecast ledger.",
- "trading": "none: market access is read-only and no order endpoints exist",
+ "trading": "opt-in and capped: the studies, the HTTP API and the public ledger never trade; pmpe.execution places capped limit orders on Kalshi behind a deterministic risk guard, with dry-run and the demo exchange as defaults (live needs KALSHI_ENV=live plus --live-confirm; see docs/EXECUTION.md)",
  "entry_points": {
   "cli": [
    "pmpe collect kalshi|macro|polymarket",
@@ -22,6 +22,9 @@
    "pmpe live forecast|resolve|verify|anchor|summary",
    "pmpe export web|platform",
    "pmpe serve",
+   "pmpe ingest-evidence <dir>",
+   "pmpe daemon [--mode dry-run|semi|auto] [--live-confirm]",
+   "pmpe reconcile [--paper]",
    "python -m pmpe.news fetch|combine"
   ],
   "python": [
@@ -29,6 +32,8 @@
    "pmpe.markets.*",
    "pmpe.ledger.Ledger",
    "pmpe.research.*",
+   "pmpe.evidence.*",
+   "pmpe.execution.*",
    "pmpe.news"
   ],
   "http": {
