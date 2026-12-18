@@ -1,0 +1,5 @@
+# build intermediates (scripts/build_web.py) and the npm type-check install (CI runs npm install, as in
+# market-regime-oracle, so no lockfile is kept)
+/.vendor-cache/
+/node_modules/
+/package-lock.json

@@ -25,7 +25,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install the build's TypeScript runner
+        run: |
+          python -m pip install --upgrade pip
+          pip install mini-racer==0.14.1
+      - name: Terminal (React + TypeScript) type-checks and the committed build matches web/src, without Node
+        run: python scripts/build_web.py --check
       - name: Syntax check
         run: node --check web/pmpe.js && node --check web/terminal.js
       - name: JavaScript engine matches the Python engine
         run: node web/test/parity.mjs
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Same type check with Node and npm (tsc --noEmit)
+        working-directory: web
+        run: |
+          npm install --no-audit --no-fund
+          npm run typecheck
